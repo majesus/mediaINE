@@ -30,8 +30,17 @@ class Tests(unittest.TestCase):
         return transform(payload(self.spec, rows), self.entry, self.spec, limit, "url", "utc")
 
     def test_catalog(self):
-        self.assertEqual(len(SERIES), 66)
+        self.assertEqual(len(SERIES), 134)
         self.assertEqual(len(SERIES), sum(len(e["series"]) for e in CATALOG))
+        pop, epa, ipc = CATALOG
+        self.assertEqual([len(x["series"]) for x in CATALOG], [60, 60, 14])
+        self.assertEqual({s["territory"] for s in pop["series"]}, {s["territory"] for s in epa["series"]})
+        for territory in {s["territory"] for s in pop["series"]}:
+            self.assertEqual({s["category"] for s in pop["series"] if s["territory"] == territory}, {"Total", "Hombres", "Mujeres"})
+        for spec in ipc["series"]:
+            self.assertEqual(spec["territory"], "España")
+            self.assertTrue(spec["name"].endswith("Variación anual."))
+            self.assertEqual(spec["unit_id"], 135)
         for e in CATALOG:
             self.assertEqual(len(e["series"]), len({(s["territory"], s["category"]) for s in e["series"]}))
             self.assertTrue(all(s["scale_id"] == 1 for s in e["series"]))

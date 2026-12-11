@@ -42,6 +42,13 @@ with sync_playwright() as pw:
         assert len({round(b["y"]) for b in boxes}) == (3 if width == 1253 else 9)
         assert page.locator("#mode").text_content() == "INE · Copia local"
         assert not queries
+        expect(page.locator("#territory option")).to_have_count(20)
+        expect(page.locator("#category option")).to_have_count(3)
+        page.locator('[data-id="ipc-general"]').click()
+        expect(page.locator("#category-label")).to_have_text("Grupo del IPC")
+        expect(page.locator("#category option")).to_have_count(14)
+        expect(page.locator("#territory")).to_be_disabled()
+        assert not queries
         page.locator("#search").fill("España")
         assert a.count() == 8
         page.locator("#search").fill("tasa de paro")

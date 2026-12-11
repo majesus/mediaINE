@@ -33,6 +33,462 @@
         "category": "Mujeres",
         "unit_id": 3,
         "scale_id": 1
+      },
+      {
+        "code": "ECP115502",
+        "name": "Total. Todas las edades. Andalucía. Población. Número.",
+        "territory": "Andalucía",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113563",
+        "name": "Hombres. Todas las edades. Andalucía. Población. Número.",
+        "territory": "Andalucía",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111624",
+        "name": "Mujeres. Todas las edades. Andalucía. Población. Número.",
+        "territory": "Andalucía",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115501",
+        "name": "Total. Todas las edades. Aragón. Población. Número.",
+        "territory": "Aragón",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113562",
+        "name": "Hombres. Todas las edades. Aragón. Población. Número.",
+        "territory": "Aragón",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111623",
+        "name": "Mujeres. Todas las edades. Aragón. Población. Número.",
+        "territory": "Aragón",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115500",
+        "name": "Total. Todas las edades. Asturias, Principado de. Población. Número.",
+        "territory": "Asturias, Principado de",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113561",
+        "name": "Hombres. Todas las edades. Asturias, Principado de. Población. Número.",
+        "territory": "Asturias, Principado de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111622",
+        "name": "Mujeres. Todas las edades. Asturias, Principado de. Población. Número.",
+        "territory": "Asturias, Principado de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115499",
+        "name": "Total. Todas las edades. Balears, Illes. Población. Número.",
+        "territory": "Balears, Illes",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113560",
+        "name": "Hombres. Todas las edades. Balears, Illes. Población. Número.",
+        "territory": "Balears, Illes",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111621",
+        "name": "Mujeres. Todas las edades. Balears, Illes. Población. Número.",
+        "territory": "Balears, Illes",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115498",
+        "name": "Total. Todas las edades. Canarias. Población. Número.",
+        "territory": "Canarias",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113559",
+        "name": "Hombres. Todas las edades. Canarias. Población. Número.",
+        "territory": "Canarias",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111620",
+        "name": "Mujeres. Todas las edades. Canarias. Población. Número.",
+        "territory": "Canarias",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115497",
+        "name": "Total. Todas las edades. Cantabria. Población. Número.",
+        "territory": "Cantabria",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113558",
+        "name": "Hombres. Todas las edades. Cantabria. Población. Número.",
+        "territory": "Cantabria",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111619",
+        "name": "Mujeres. Todas las edades. Cantabria. Población. Número.",
+        "territory": "Cantabria",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115496",
+        "name": "Total. Todas las edades. Castilla y León. Población. Número.",
+        "territory": "Castilla y León",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113557",
+        "name": "Hombres. Todas las edades. Castilla y León. Población. Número.",
+        "territory": "Castilla y León",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111618",
+        "name": "Mujeres. Todas las edades. Castilla y León. Población. Número.",
+        "territory": "Castilla y León",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115495",
+        "name": "Total. Todas las edades. Castilla - La Mancha. Población. Número.",
+        "territory": "Castilla - La Mancha",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113556",
+        "name": "Hombres. Todas las edades. Castilla - La Mancha. Población. Número.",
+        "territory": "Castilla - La Mancha",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111617",
+        "name": "Mujeres. Todas las edades. Castilla - La Mancha. Población. Número.",
+        "territory": "Castilla - La Mancha",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115494",
+        "name": "Total. Todas las edades. Cataluña. Población. Número.",
+        "territory": "Cataluña",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113555",
+        "name": "Hombres. Todas las edades. Cataluña. Población. Número.",
+        "territory": "Cataluña",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111616",
+        "name": "Mujeres. Todas las edades. Cataluña. Población. Número.",
+        "territory": "Cataluña",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115493",
+        "name": "Total. Todas las edades. Comunitat Valenciana. Población. Número.",
+        "territory": "Comunitat Valenciana",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113554",
+        "name": "Hombres. Todas las edades. Comunitat Valenciana. Población. Número.",
+        "territory": "Comunitat Valenciana",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111615",
+        "name": "Mujeres. Todas las edades. Comunitat Valenciana. Población. Número.",
+        "territory": "Comunitat Valenciana",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115492",
+        "name": "Total. Todas las edades. Extremadura. Población. Número.",
+        "territory": "Extremadura",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113553",
+        "name": "Hombres. Todas las edades. Extremadura. Población. Número.",
+        "territory": "Extremadura",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111614",
+        "name": "Mujeres. Todas las edades. Extremadura. Población. Número.",
+        "territory": "Extremadura",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115491",
+        "name": "Total. Todas las edades. Galicia. Población. Número.",
+        "territory": "Galicia",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113552",
+        "name": "Hombres. Todas las edades. Galicia. Población. Número.",
+        "territory": "Galicia",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111613",
+        "name": "Mujeres. Todas las edades. Galicia. Población. Número.",
+        "territory": "Galicia",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115490",
+        "name": "Total. Todas las edades. Madrid, Comunidad de. Población. Número.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113551",
+        "name": "Hombres. Todas las edades. Madrid, Comunidad de. Población. Número.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111612",
+        "name": "Mujeres. Todas las edades. Madrid, Comunidad de. Población. Número.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115489",
+        "name": "Total. Todas las edades. Murcia, Región de. Población. Número.",
+        "territory": "Murcia, Región de",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113550",
+        "name": "Hombres. Todas las edades. Murcia, Región de. Población. Número.",
+        "territory": "Murcia, Región de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111611",
+        "name": "Mujeres. Todas las edades. Murcia, Región de. Población. Número.",
+        "territory": "Murcia, Región de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115488",
+        "name": "Total. Todas las edades. Navarra, Comunidad Foral de. Población. Número.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113549",
+        "name": "Hombres. Todas las edades. Navarra, Comunidad Foral de. Población. Número.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111610",
+        "name": "Mujeres. Todas las edades. Navarra, Comunidad Foral de. Población. Número.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115487",
+        "name": "Total. Todas las edades. País Vasco. Población. Número.",
+        "territory": "País Vasco",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113548",
+        "name": "Hombres. Todas las edades. País Vasco. Población. Número.",
+        "territory": "País Vasco",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111609",
+        "name": "Mujeres. Todas las edades. País Vasco. Población. Número.",
+        "territory": "País Vasco",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115486",
+        "name": "Total. Todas las edades. Rioja, La. Población. Número.",
+        "territory": "Rioja, La",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113547",
+        "name": "Hombres. Todas las edades. Rioja, La. Población. Número.",
+        "territory": "Rioja, La",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111608",
+        "name": "Mujeres. Todas las edades. Rioja, La. Población. Número.",
+        "territory": "Rioja, La",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115485",
+        "name": "Total. Todas las edades. Ceuta. Población. Número.",
+        "territory": "Ceuta",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113546",
+        "name": "Hombres. Todas las edades. Ceuta. Población. Número.",
+        "territory": "Ceuta",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111607",
+        "name": "Mujeres. Todas las edades. Ceuta. Población. Número.",
+        "territory": "Ceuta",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP115484",
+        "name": "Total. Todas las edades. Melilla. Población. Número.",
+        "territory": "Melilla",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP113545",
+        "name": "Hombres. Todas las edades. Melilla. Población. Número.",
+        "territory": "Melilla",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP111606",
+        "name": "Mujeres. Todas las edades. Melilla. Población. Número.",
+        "territory": "Melilla",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
       }
     ]
   },
@@ -557,10 +1013,98 @@
         "scale_id": 1
       },
       {
+        "code": "IPC290778",
+        "name": "Nacional. Bebidas alcohólicas y tabaco. Variación anual.",
+        "territory": "España",
+        "category": "Bebidas alcohólicas y tabaco",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290758",
+        "name": "Nacional. Vestido y calzado. Variación anual.",
+        "territory": "España",
+        "category": "Vestido y calzado",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290762",
+        "name": "Nacional. Vivienda, agua, electricidad, gas y otros combustibles. Variación anual.",
+        "territory": "España",
+        "category": "Vivienda, agua, electricidad, gas y otros combustibles",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290766",
+        "name": "Nacional. Muebles, artículos del hogar y artículos para el mantenimiento corriente del hogar. Variación anual.",
+        "territory": "España",
+        "category": "Muebles y mantenimiento del hogar",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290770",
+        "name": "Nacional. Sanidad. Variación anual.",
+        "territory": "España",
+        "category": "Sanidad",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
         "code": "IPC290774",
         "name": "Nacional. Transporte. Variación anual.",
         "territory": "España",
         "category": "Transporte",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290782",
+        "name": "Nacional. Información y comunicaciones. Variación anual.",
+        "territory": "España",
+        "category": "Información y comunicaciones",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290786",
+        "name": "Nacional. Actividades recreativas, deporte y cultura. Variación anual.",
+        "territory": "España",
+        "category": "Actividades recreativas, deporte y cultura",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290790",
+        "name": "Nacional. Enseñanza. Variación anual.",
+        "territory": "España",
+        "category": "Enseñanza",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290794",
+        "name": "Nacional. Restaurantes y servicios de alojamiento. Variación anual.",
+        "territory": "España",
+        "category": "Restaurantes y servicios de alojamiento",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290798",
+        "name": "Nacional. Seguros y servicios financieros. Variación anual.",
+        "territory": "España",
+        "category": "Seguros y servicios financieros",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290802",
+        "name": "Nacional. Cuidado personal, protección social, y bienes y servicios diversos. Variación anual.",
+        "territory": "España",
+        "category": "Cuidado personal y otros bienes y servicios",
         "unit_id": 135,
         "scale_id": 1
       }

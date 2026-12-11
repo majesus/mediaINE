@@ -33,10 +33,10 @@
           <fieldset id="fields" disabled>
             <legend id="indicator">Cargando catálogo…</legend>
             <label for="territory">Territorio</label><select id="territory"></select>
-            <label for="category">Categoría</label><select id="category"></select>
+            <label for="category" id="category-label">Categoría</label><select id="category"></select>
             <label for="count">Periodo</label>
             <select id="count"><option value="4"></option><option value="8"></option><option value="12" selected></option><option value="24"></option></select>
-            <p id="unit" class="hint"></p>
+            <p id="unit" class="hint"></p><p id="filter-note" class="hint"></p>
           </fieldset>
           <div class="actions"><button id="submit" class="primary" type="submit" disabled>Actualizar en el INE</button><button type="button" id="cancel" hidden>Cancelar</button></div>
         </form>

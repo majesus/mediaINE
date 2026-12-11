@@ -58,7 +58,13 @@ function choose(card) {
   $("unit").textContent = "Unidad: " + selected.unit + ". Periodicidad: " + selected.frequency + ".";
   $("table-link").href = tableURL(selected.table);
   $("table-link").hidden = false;
-  options($("territory"), [...new Set(selected.series.map(x => x.territory))]);
+  const territories = [...new Set(selected.series.map(x => x.territory))];
+  options($("territory"), territories);
+  $("territory").disabled = territories.length === 1;
+  $("category-label").textContent = selected.id === "ipc" ? "Grupo del IPC" : "Sexo";
+  $("filter-note").textContent = selected.id === "ipc"
+    ? "IPC nacional: variación interanual por grupo."
+    : "Solo se ofrecen cruces de territorio y sexo publicados por el INE.";
   $("territory").value = card.spec.territory;
   categories(card.spec.category);
   $("count").value = "12";
@@ -84,7 +90,7 @@ function filter() {
   const count = items.length;
   $("matches").textContent = count
     ? count + " de " + cards.length + " tarjetas de mediaINE."
-    : "Ninguna tarjeta coincide. Puedes ampliar la búsqueda en INEbase.";
+    : "Ninguna tarjeta coincide. Para otros territorios, abre una tarjeta del tema y cambia el filtro Territorio; para otras tablas, ve a INEbase.";
   $("choices").replaceChildren(...items.map(card => {
     const b = document.createElement("button"), tag = document.createElement("small");
     b.className = "choice";

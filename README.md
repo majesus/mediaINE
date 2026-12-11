@@ -6,13 +6,15 @@ Consola independiente para explorar estadísticas oficiales de España. La consu
 
 | Consulta | Territorio | Periodicidad | Tabla |
 | --- | --- | --- | --- |
-| Población residente al inicio del trimestre, total y por sexo | España | Trimestral, personas | [ECP 59238](https://www.ine.es/jaxiT3/Tabla.htm?t=59238) |
+| Población residente al inicio del trimestre, total y por sexo | España, 17 comunidades autónomas, Ceuta y Melilla | Trimestral, personas | [ECP 59238](https://www.ine.es/jaxiT3/Tabla.htm?t=59238) |
 | Tasa de paro, para todas las edades y por sexo | España, 17 comunidades autónomas, Ceuta y Melilla | Media anual, % de población activa | [EPA 72988](https://www.ine.es/jaxiT3/Tabla.htm?t=72988) |
-| IPC, variación respecto al mismo mes del año anterior, índice general, alimentos y bebidas no alcohólicas, y transporte | España | Mensual, % | [IPC 76125](https://www.ine.es/jaxiT3/Tabla.htm?t=76125) |
+| IPC, variación respecto al mismo mes del año anterior, índice general y los 13 grupos ECOICOP | España | Mensual, % | [IPC 76125](https://www.ine.es/jaxiT3/Tabla.htm?t=76125) |
 
 **01 · Elige una consulta** ofrece nueve tarjetas (tres por tema) de las tres tablas anteriores. «Filtrar tarjetas de mediaINE» busca entre esas nueve vistas, no en toda la base del INE: «España» muestra las vistas nacionales y «tasa de paro», las de la EPA. Para localizar otras tablas, usa el enlace aparte a INEbase.
 
 Una tarjeta abre al instante una copia fechada de la serie oficial. Puedes ver y descargar esa copia sin conexión al INE mientras el servidor de mediaINE esté abierto. Cambiar **territorio**, **categoría** o **periodo** solicita automáticamente la serie al INE; **Actualizar en el INE** repite la petición con los filtros actuales. Si el INE no responde y existe una copia de la misma serie, se muestra como copia local con su fecha de extracción. Nunca se muestra una copia de otra serie.
+
+**Filtros disponibles:** 20 territorios × 3 categorías de sexo en población y paro; índice general y 13 grupos en IPC nacional. Los desplegables no mezclan unidades ni periodicidades: el IPC sigue siendo interanual, la EPA sigue siendo media anual y la población sigue siendo trimestral. Las opciones están respaldadas por códigos de serie oficiales; pueden faltar observaciones en determinados periodos.
 
 Las tablas, el gráfico y las exportaciones utilizan el mismo resultado. El CSV usa UTF-8 con BOM, punto y coma y coma decimal; el JSON conserva los números y la ficha de procedencia. Ambos identifican si se usó una copia o una consulta en directo. Se muestran hasta 24 periodos publicados; no se inventan periodos ni valores, no se reagrupan datos y no se interpolan huecos. Un cero publicado es distinto de un dato ausente.
 
