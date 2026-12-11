@@ -40,3 +40,37 @@ d=apply("ipc",[rollover]);
 assert.equal(d.reference_period,"2025-12");
 assert.equal(d.rows[0].change,-2);
 console.log("PASS: ECP interanual, EPA brecha, IPC mensual de tasas, datos ausentes y cambio de año");
+
+// Extremos de la ventana y crecimiento anual compuesto
+const mk=(vals,kind="paro")=>({...snapshots.EPA667825,points:vals.map((value,i)=>({order:2000+i,period:String(2000+i),value,status:"Definitivo",status_code:1}))});
+const win=vals=>apply("paro",[mk(vals)]).rows[0].window;
+assert.equal(win([5,4,3,2,1]).position,"minimo");
+assert.equal(win([1,2,3,4,5]).position,"maximo");
+assert.equal(win([1,5,3,4,5]).position,"maximo_empatado");
+assert.equal(win([3,3,3,3]).position,"constante");
+assert.equal(win([2,9,1,5]).position,"intermedio");
+assert.equal(win([2,9,1,5]).rank_desc,2);
+assert.equal(win([2,9,1,5]).max.value,9);
+assert.equal(win([1,2,3]),null);
+assert.equal(apply("paro",[mk([1,null,3,2,5])]).rows[0].window.n,4);
+d=apply("poblacion",[pop]);
+const g=d.rows[0].growth;
+assert.equal(g.quarters,23);
+assert.equal(g.annualized_percent,Number((100*((pop.points.at(-1).value/pop.points[0].value)**(4/23)-1)).toFixed(10)));
+const flat={...pop,points:pop.points.map(p=>({...p,value:100}))};
+assert.equal(apply("poblacion",[flat]).rows[0].growth.annualized_percent,0);
+const dbl={...pop,points:[{order:100,period:"a",value:100,status_code:1},{order:104,period:"b",value:200,status_code:1}]};
+assert.equal(apply("poblacion",[dbl]).rows[0].growth.annualized_percent,100);
+assert.equal(apply("poblacion",[{...pop,points:pop.points.slice(-4)}]).rows[0].growth,null);
+assert.equal(apply("ipc",[snapshots.IPC290750]).rows[0].growth,null);
+assert.equal(apply("poblacion",[pop]).rows[0].window,null);
+console.log("PASS: extremos de ventana y crecimiento anual compuesto");
+
+// IPC: variación mensual (serie oficial distinta de la interanual)
+const m=mk([0.3,-0.2,0.5,-0.6,0.1]);
+d=compute("ipc-mensual",[{...m,frequency:"mensual",unit:"%"}],timeline([m]));
+assert.equal(d.kind,"ipc-mensual");
+assert.equal(d.rows[0].change,Number((0.1-(-0.6)).toFixed(10)));
+assert.equal(d.rows[0].window.position,"intermedio");
+assert.match(d.method,/No es la inflación interanual/);
+console.log("PASS: IPC variación mensual");

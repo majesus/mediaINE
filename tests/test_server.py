@@ -30,10 +30,10 @@ class Tests(unittest.TestCase):
         return transform(payload(self.spec, rows), self.entry, self.spec, limit, "url", "utc")
 
     def test_catalog(self):
-        self.assertEqual(len(SERIES), 134)
+        self.assertEqual(len(SERIES), 148)
         self.assertEqual(len(SERIES), sum(len(e["series"]) for e in CATALOG))
-        pop, epa, ipc = CATALOG
-        self.assertEqual([len(x["series"]) for x in CATALOG], [60, 60, 14])
+        pop, epa, ipc, ipcm = CATALOG
+        self.assertEqual([len(x["series"]) for x in CATALOG], [60, 60, 14, 14])
         self.assertEqual({s["territory"] for s in pop["series"]}, {s["territory"] for s in epa["series"]})
         for territory in {s["territory"] for s in pop["series"]}:
             self.assertEqual({s["category"] for s in pop["series"] if s["territory"] == territory}, {"Total", "Hombres", "Mujeres"})
@@ -41,6 +41,14 @@ class Tests(unittest.TestCase):
             self.assertEqual(spec["territory"], "España")
             self.assertTrue(spec["name"].endswith("Variación anual."))
             self.assertEqual(spec["unit_id"], 135)
+        self.assertEqual([s["category"] for s in ipc["series"]], [s["category"] for s in ipcm["series"]])
+        for annual, monthly in zip(ipc["series"], ipcm["series"]):
+            self.assertEqual(monthly["name"], annual["name"].replace("Variación anual.", "Variación mensual."))
+            self.assertNotEqual(monthly["code"], annual["code"])
+            self.assertEqual((monthly["territory"], monthly["unit_id"], monthly["scale_id"]), ("España", 135, 1))
+        self.assertEqual(ipcm["table"], ipc["table"])
+        self.assertEqual(ipc["sibling"]["id"], ipcm["id"])
+        self.assertEqual(ipcm["sibling"]["id"], ipc["id"])
         for e in CATALOG:
             self.assertEqual(len(e["series"]), len({(s["territory"], s["category"]) for s in e["series"]}))
             self.assertTrue(all(s["scale_id"] == 1 for s in e["series"]))

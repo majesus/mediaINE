@@ -989,12 +989,17 @@
     "id": "ipc",
     "table": 76125,
     "theme": "Precios",
+    "group": "Precios · variación interanual",
     "question": "¿Cuánto han subido los precios respecto a hace un año?",
     "indicator": "IPC: variación interanual (base 2025)",
     "frequency": "mensual",
     "unit": "%",
     "note": "Compara cada mes con el mismo mes del año anterior. Un valor positivo menor que el anterior significa que los precios suben más despacio interanualmente, no que hayan bajado. Puede haber datos de avance.",
     "table_title": "IPC base 2025: índices nacionales, general y grupos ECOICOP ver. 2",
+    "sibling": {
+      "id": "ipc-mensual",
+      "label": "Ver variación mensual"
+    },
     "series": [
       {
         "code": "IPC290750",
@@ -1103,6 +1108,136 @@
       {
         "code": "IPC290802",
         "name": "Nacional. Cuidado personal, protección social, y bienes y servicios diversos. Variación anual.",
+        "territory": "España",
+        "category": "Cuidado personal, protección social y bienes y servicios diversos",
+        "unit_id": 135,
+        "scale_id": 1
+      }
+    ]
+  },
+  {
+    "id": "ipc-mensual",
+    "table": 76125,
+    "theme": "Precios",
+    "group": "Precios · variación mensual",
+    "question": "¿Cuánto han variado los precios respecto al mes anterior?",
+    "indicator": "IPC: variación mensual (base 2025)",
+    "frequency": "mensual",
+    "unit": "%",
+    "note": "Compara cada mes con el mes inmediatamente anterior. No es la inflación interanual ni se acumula a lo largo del año, e incluye efectos estacionales como las rebajas. Un valor negativo indica que los precios bajaron respecto al mes anterior. Puede haber datos de avance.",
+    "table_title": "IPC base 2025: índices nacionales, general y grupos ECOICOP ver. 2",
+    "sibling": {
+      "id": "ipc",
+      "label": "Ver variación interanual"
+    },
+    "series": [
+      {
+        "code": "IPC290752",
+        "name": "Nacional. Índice general. Variación mensual.",
+        "territory": "España",
+        "category": "Índice general",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290756",
+        "name": "Nacional. Alimentos y bebidas no alcohólicas. Variación mensual.",
+        "territory": "España",
+        "category": "Alimentos y bebidas no alcohólicas",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290780",
+        "name": "Nacional. Bebidas alcohólicas y tabaco. Variación mensual.",
+        "territory": "España",
+        "category": "Bebidas alcohólicas y tabaco",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290760",
+        "name": "Nacional. Vestido y calzado. Variación mensual.",
+        "territory": "España",
+        "category": "Vestido y calzado",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290764",
+        "name": "Nacional. Vivienda, agua, electricidad, gas y otros combustibles. Variación mensual.",
+        "territory": "España",
+        "category": "Vivienda, agua, electricidad, gas y otros combustibles",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290768",
+        "name": "Nacional. Muebles, artículos del hogar y artículos para el mantenimiento corriente del hogar. Variación mensual.",
+        "territory": "España",
+        "category": "Muebles y mantenimiento del hogar",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290772",
+        "name": "Nacional. Sanidad. Variación mensual.",
+        "territory": "España",
+        "category": "Sanidad",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290776",
+        "name": "Nacional. Transporte. Variación mensual.",
+        "territory": "España",
+        "category": "Transporte",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290784",
+        "name": "Nacional. Información y comunicaciones. Variación mensual.",
+        "territory": "España",
+        "category": "Información y comunicaciones",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290788",
+        "name": "Nacional. Actividades recreativas, deporte y cultura. Variación mensual.",
+        "territory": "España",
+        "category": "Actividades recreativas, deporte y cultura",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290792",
+        "name": "Nacional. Enseñanza. Variación mensual.",
+        "territory": "España",
+        "category": "Enseñanza",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290796",
+        "name": "Nacional. Restaurantes y servicios de alojamiento. Variación mensual.",
+        "territory": "España",
+        "category": "Restaurantes y servicios de alojamiento",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290800",
+        "name": "Nacional. Seguros y servicios financieros. Variación mensual.",
+        "territory": "España",
+        "category": "Seguros y servicios financieros",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290804",
+        "name": "Nacional. Cuidado personal, protección social, y bienes y servicios diversos. Variación mensual.",
         "territory": "España",
         "category": "Cuidado personal, protección social y bienes y servicios diversos",
         "unit_id": 135,

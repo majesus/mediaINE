@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=7"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=2"></script><script defer src="./analysis.js?v=1"></script><script defer src="./app.js?v=7"></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=9"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=2"></script><script defer src="./analysis.js?v=3"></script><script defer src="./compare.js?v=1"></script><script defer src="./app.js?v=9"></script>
 </head>
 <body>
 <div class="wrap">
@@ -52,6 +52,7 @@
             <select id="count"><option value="4"></option><option value="8"></option><option value="12" selected></option><option value="24"></option></select>
             <p id="unit" class="hint"></p><p id="filter-note" class="hint"></p>
           </fieldset>
+          <p id="measure-switch" class="measure-switch" hidden><button type="button" id="switch-measure"></button></p>
           <div class="actions"><button id="submit" class="primary" type="submit" disabled>Actualizar en el INE</button><button type="button" id="cancel" hidden>Cancelar</button></div>
         </form>
         <details><summary>Cómo interpretar esta serie</summary><p id="method" class="hint"></p></details>
@@ -78,11 +79,25 @@
               <tbody id="descriptive-rows"></tbody>
             </table>
             <p class="hint" id="descriptive-warning" hidden></p>
+            <div id="window-notes" class="window-notes" hidden></div>
             <details class="descriptive-method"><summary>Cómo se calcula</summary>
               <p class="hint" id="descriptive-formula"></p>
               <p class="hint">Solo se comparan los periodos indicados del mismo territorio, tabla y unidad. Un guion indica que falta un dato; no se sustituye por cero ni por un periodo más antiguo. Estos resultados no son contrastes de significación ni explican las causas del cambio.</p>
               <p class="hint"><a id="descriptive-source" target="_blank" rel="noopener noreferrer">Abrir tabla oficial del INE ↗</a>. La ficha JSON incluye las cifras y fórmulas del análisis.</p>
             </details>
+          </section>
+          <section id="territorial" class="descriptive" aria-labelledby="territorial-title" hidden>
+            <div class="panelhead"><h3 id="territorial-title">Comparación territorial</h3><span class="badge">Consulta en directo</span></div>
+            <p class="hint" id="territorial-intro"></p>
+            <div class="actions"><button type="button" id="compare-territory">Comparar con las demás comunidades</button></div>
+            <p id="territorial-status" class="hint" role="status" aria-live="polite"></p>
+            <p class="descriptive-plain" id="territorial-plain" hidden><strong>En palabras sencillas</strong><span id="territorial-summary"></span></p>
+            <table id="territorial-table" hidden><caption id="territorial-caption"></caption>
+              <thead><tr><th scope="col" class="num">Pos.</th><th scope="col">Territorio</th><th scope="col" class="num" id="territorial-value-head"></th><th scope="col" class="num" id="territorial-extra-head"></th><th scope="col">Estado</th></tr></thead>
+              <tbody id="territorial-rows"></tbody>
+            </table>
+            <p class="hint" id="territorial-notes" hidden></p>
+            <details class="descriptive-method" id="territorial-method" hidden><summary>Cómo se calcula</summary><p class="hint" id="territorial-formula"></p></details>
           </section>
           <table><caption>Valores publicados por el INE</caption><thead id="table-head"></thead><tbody id="rows"></tbody></table>
           <div id="source" class="source"></div>

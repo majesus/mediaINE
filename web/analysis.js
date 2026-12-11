@@ -2,9 +2,11 @@
 const descriptiveAnalysis = (() => {
   const policies = {
     poblacion: { lag:4, frequency:"trimestral", unit:"personas", comparison:"Mismo trimestre del año anterior",
-      method:"Cambio en personas = población actual − población de referencia. Cambio relativo = 100 × cambio / población de referencia, si la referencia es mayor que cero." },
+      method:"Cambio en personas = población actual − población de referencia. Cambio relativo = 100 × cambio / población de referencia, si la referencia es mayor que cero. Crecimiento medio anual equivalente = 100 × ((población final / población inicial)^(4 / trimestres transcurridos) − 1), solo con al menos cuatro trimestres de intervalo." },
     paro: { lag:1, frequency:"anual", unit:"%", comparison:"Año anterior",
       method:"Cambio en puntos porcentuales = tasa actual − tasa del año anterior. Brecha = tasa de mujeres − tasa de hombres del mismo territorio y año. Si hay dos brechas comparables, su cambio es la resta de ambas." },
+    "ipc-mensual": { lag:1, frequency:"mensual", unit:"%", comparison:"Mes anterior",
+      method:"Cambio en puntos porcentuales = variación mensual del mes actual − variación mensual del mes anterior. No es la inflación interanual ni la variación acumulada." },
     ipc: { lag:1, frequency:"mensual", unit:"%", comparison:"Mes anterior",
       method:"Cambio en puntos porcentuales = tasa interanual del mes actual − tasa interanual del mes anterior. No es la variación mensual de precios ni el aumento acumulado." }
   };
@@ -15,6 +17,27 @@ const descriptiveAnalysis = (() => {
     if (frequency==="anual") return String(order);
     const steps=frequency==="trimestral"?4:12, step=order%steps+1;
     return Math.floor(order/steps)+(frequency==="trimestral"?"-T"+step:"-"+String(step).padStart(2,"0"));
+  }
+  // Extremos del intervalo mostrado. No describe toda la serie histórica del INE.
+  function windowStats(series, end) {
+    const pts=series.points.filter(p=>usable(p)&&p.order<=end.order).sort((a,b)=>a.order-b.order);
+    const cur=pts.find(p=>p.order===end.order);
+    if (!cur || pts.length<4) return null;
+    const vals=pts.map(p=>p.value), v=cur.value, max=Math.max(...vals), min=Math.min(...vals);
+    const latest=x=>{const p=[...pts].reverse().find(q=>q.value===x); return {period:p.period,value:x};};
+    const equal=vals.filter(x=>x===v).length-1;
+    const position=max===min?"constante":v===max?(equal?"maximo_empatado":"maximo"):v===min?(equal?"minimo_empatado":"minimo"):"intermedio";
+    return {n:pts.length,first_period:pts[0].period,last_period:cur.period,max:latest(max),min:latest(min),
+      rank_desc:vals.filter(x=>x>v).length+1,ties:equal,position};
+  }
+  // Tasa media anual equivalente: 100 × ((final / inicial)^(4 / trimestres) − 1). Exige al menos un año.
+  function growth(series, end) {
+    const pts=series.points.filter(p=>usable(p)&&p.order<=end.order).sort((a,b)=>a.order-b.order);
+    const cur=pts.find(p=>p.order===end.order), first=pts[0];
+    if (!cur || !first || cur.order-first.order<4 || !(first.value>0) || cur.value<0) return null;
+    const quarters=cur.order-first.order;
+    return {from_period:first.period,to_period:cur.period,quarters,
+      annualized_percent:n(100*((cur.value/first.value)**(4/quarters)-1))};
   }
   function compute(kind, series, timeline) {
     const policy=policies[kind], end=timeline.at(-1);
@@ -28,7 +51,9 @@ const descriptiveAnalysis = (() => {
       const reference=point(s.points.find(p=>p.order===prev));
       const change=current && reference ? n(current.value-reference.value) : null;
       const relative=kind==="poblacion" && change!==null && reference.value>0 ? n(100*change/reference.value) : null;
-      return {id:s.series,label:s.category,current,reference,change,unit,relative};
+      return {id:s.series,label:s.category,current,reference,change,unit,relative,
+        window:kind==="paro"||kind==="ipc"||kind==="ipc-mensual"?windowStats(s,end):null,
+        growth:kind==="poblacion"?growth(s,end):null};
     });
     let gap=null;
     if (kind==="paro") {
@@ -43,7 +68,7 @@ const descriptiveAnalysis = (() => {
       }
     }
     const observed=rows.flatMap(row=>[row.current,row.reference]).filter(Boolean);
-    return {version:1,kind,territory:series[0].territory,table:series[0].table,
+    return {version:2,kind,territory:series[0].territory,table:series[0].table,
       current_period:end.period,reference_period:label(policy.frequency,prev),
       comparison:policy.comparison,method:policy.method,rows,gap,
       non_definitive:observed.some(p=>p.status_code!==1),inference:"descriptiva"};

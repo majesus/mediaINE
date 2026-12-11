@@ -138,3 +138,13 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;line-h
   body{background:#fff}.layout{display:block}.panel{border:0;padding:0}
   .headline{background:none;color:#000;border:2px solid #000}.delta{border-color:#000}
 }
+
+.window-notes{margin:10px 0 0;padding:9px 10px;border-left:3px solid var(--dark);background:var(--cream);font-size:13px}
+.window-notes p{margin:0 0 6px}.window-notes p:last-child{margin:0;color:var(--slate)}
+#territorial .actions{margin:8px 0}
+#territorial-table{margin-top:8px}
+#territorial-table tr.is-selected th,#territorial-table tr.is-selected td{background:rgba(200,16,46,.09);font-weight:700}
+#territorial-table tr.is-selected td:first-child{box-shadow:inset 3px 0 var(--accent)}
+#territorial-table tr.national-row th,#territorial-table tr.national-row td{border-bottom:2px solid var(--dark);font-weight:700}
+@media(max-width:560px){#territorial-table th:nth-child(5),#territorial-table td:nth-child(5){display:none}}
+.measure-switch{margin:8px 0 0}.measure-switch button{font-size:12px;min-height:36px;border-style:dashed}
