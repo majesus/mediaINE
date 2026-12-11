@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 CATALOG = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 SERIES = {s["code"]: (entry, s) for entry in CATALOG for s in entry["series"]}
 FILES = {"/": ("index.html", "text/html"), "/styles.css": ("styles.css", "text/css"),
-         "/app.js": ("app.js", "text/javascript"), "/chart.js": ("chart.js", "text/javascript"), "/analysis.js": ("analysis.js", "text/javascript"), "/labels.js": ("labels.js", "text/javascript"),
+         "/app.js": ("app.js", "text/javascript"), "/chart.js": ("chart.js", "text/javascript"), "/analysis.js": ("analysis.js", "text/javascript"), "/labels.js": ("labels.js", "text/javascript"), "/compare.js": ("compare.js", "text/javascript"),
          "/favicon.svg": ("favicon.svg", "image/svg+xml")}
 FONTS = {f"/fonts/{p.name}": p for p in (ROOT / "web" / "fonts").glob("*.woff2")}
 PRESETS = json.loads((ROOT / "presets.json").read_text(encoding="utf-8"))

@@ -6,7 +6,7 @@ const tableURL = id => "https://www.ine.es/jaxiT3/Tabla.htm?t=" + id;
 const unitString = (value, unit) => fmt.format(value) + (unit === "%" ? " %" : " personas");
 let catalog = [], cards = [], searchIndex = [], suggestions = [], suggestionIndex = -1;
 let snapshots = {}, selected, active = null, result = null;
-let pending = null, clock = null, marked = new Set(), view = "series", chartWidth = 0;
+let lastComparison = null, territorialCtl = null, pending = null, clock = null, marked = new Set(), view = "series", chartWidth = 0;
 const maxMarked = 4;
 const allSexes = ["Hombres", "Mujeres"];
 const isGender = () => selected && ["poblacion","paro"].includes(selected.id);
@@ -32,6 +32,7 @@ function resetResult(message) {
   pending = null;
   if (active) active.abort();
   active = null;
+  clearTerritorial();
   result = null;
   progress(false);
   $("report").hidden = true;
@@ -320,6 +321,7 @@ function describeChanges(data) {
     return tr;
   }));
   const notices=["Diferencias descriptivas, sin contraste de significación."];
+  if(kind==="paro") notices.push("La EPA es una encuesta: sus cifras tienen error de muestreo, que el INE publica aparte y esta aplicación no incorpora. Una variación pequeña puede no reflejar un cambio real.");
   const absent=rows.filter(r=>!r.current);
   if(kind==="ipc"&&absent.length&&absent.length<rows.length) notices.push("Para "+PL(data.current_period,fq)+" el INE solo ha publicado "+
     rows.filter(r=>r.current).map(r=>r.label).join(", ")+" (dato de avance). El resto de series se incorporará después, por lo que aún no hay comparación completa.");
@@ -332,6 +334,152 @@ function describeChanges(data) {
   $("descriptive-warning").hidden=!notices.length;
   $("descriptive-formula").textContent=data.method;
   $("descriptive-source").href=tableURL(data.table);
+  windowNotes(data,fq);
+}
+const pct = v => fmt.format(v)+" %";
+function windowSentence(row, fq, many) {
+  const w=row.window, who=many?row.label+": ":"";
+  const span="entre "+PL(w.first_period,fq)+" y "+PL(w.last_period,fq)+" ("+w.n+" observaciones publicadas)";
+  const last=(many?"e":"E")+"l último dato ("+pct(row.current.value)+", "+PL(w.last_period,fq)+")";
+  switch (w.position) {
+    case "maximo": return who+last+" es el más alto "+span+".";
+    case "maximo_empatado": return who+last+" iguala el más alto "+span+".";
+    case "minimo": return who+last+" es el más bajo "+span+".";
+    case "minimo_empatado": return who+last+" iguala el más bajo "+span+".";
+    case "constante": return who+"todos los valores publicados "+span+" son iguales.";
+    default: return who+last+" ocupa la posición "+w.rank_desc+" de "+w.n+", de mayor a menor, "+span+". Máximo: "+
+      pct(w.max.value)+" ("+PL(w.max.period,fq)+"). Mínimo: "+pct(w.min.value)+" ("+PL(w.min.period,fq)+").";
+  }
+}
+function windowNotes(data, fq) {
+  const box=$("window-notes"), lines=[];
+  const many=data.rows.length>1;
+  if (data.kind==="poblacion") {
+    for (const row of data.rows) {
+      const g=row.growth;
+      if (g) lines.push((many?row.label+": ":"")+"crecimiento medio anual equivalente de "+signed(g.annualized_percent)+" % entre "+
+        PL(g.from_period,fq)+" y "+PL(g.to_period,fq)+" ("+g.quarters+" trimestres).");
+      else lines.push((many?row.label+": ":"")+"no se calcula el crecimiento medio anual con menos de cuatro trimestres de intervalo o sin datos en los extremos.");
+    }
+  } else {
+    for (const row of data.rows) if (row.window) lines.push(windowSentence(row,fq,many));
+    if (lines.length) lines.push("Solo se compara con el intervalo mostrado; no implica un máximo o mínimo histórico. Para ampliarlo, elige más periodos.");
+  }
+  box.replaceChildren(...lines.map(t=>el("p",t)));
+  box.hidden=!lines.length;
+}
+const territorialConfig = {
+  paro: {value:"Tasa (%)", extra:"Dif. con España (pp)", rank:"1 = tasa más alta"},
+  poblacion: {value:"Personas", extra:"Peso sobre España (%)", rank:"1 = más población"}
+};
+function clearTerritorial() {
+  if (territorialCtl) territorialCtl.abort();
+  territorialCtl = null;
+  lastComparison = null;
+  $("territorial").hidden = true;
+  for (const id of ["territorial-plain","territorial-table","territorial-notes","territorial-method"]) $(id).hidden = true;
+  $("territorial-status").textContent = "";
+  $("territorial-rows").replaceChildren();
+  $("compare-territory").disabled = false;
+}
+function setupTerritorial() {
+  clearTerritorial();
+  const config = territorialConfig[selected.id];
+  if (!config || result.items.length !== 1 || !result.timeline.length) return;
+  const item = result.items[0];
+  $("territorial").hidden = false;
+  $("territorial-intro").textContent = "Compara «"+item.category+"» en "+PL(result.timeline.at(-1).period,item.frequency)+
+    " para los 19 territorios (17 comunidades autónomas, Ceuta y Melilla) y España. Consulta 20 series al INE en directo.";
+  $("compare-territory").textContent = "Comparar con las demás comunidades";
+}
+async function compareTerritories() {
+  if (!result || result.items.length !== 1 || !territorialConfig[selected.id]) return;
+  const kind = selected.id, item = result.items[0], count = +$("count").value, end = result.timeline.at(-1);
+  const list = selected.series.filter(s => s.category === item.category);
+  const ctl = new AbortController();
+  if (territorialCtl) territorialCtl.abort();
+  territorialCtl = ctl;
+  $("compare-territory").disabled = true;
+  for (const id of ["territorial-plain","territorial-table","territorial-notes","territorial-method"]) $(id).hidden = true;
+  const entries = [];
+  for (let i = 0; i < list.length; i += 5) {
+    $("territorial-status").textContent = "Consultando "+Math.min(i+1,list.length)+"–"+Math.min(i+5,list.length)+" de "+list.length+" territorios…";
+    const batch = await Promise.allSettled(list.slice(i,i+5).map(async spec => validSeries(
+      await request("./api/series?"+new URLSearchParams({code:spec.code,n:count}),ctl.signal),spec,count)));
+    if (territorialCtl !== ctl) return;
+    batch.forEach((outcome, j) => {
+      const spec = list[i+j];
+      if (outcome.status === "fulfilled") {
+        const point = outcome.value.points.find(p => p.order === end.order) || null;
+        entries.push({territory:spec.territory,series:spec.code,point,extracted_at:outcome.value.extracted_at,
+          error:point ? undefined : "Sin observación en "+PL(end.period,item.frequency)});
+      } else entries.push({territory:spec.territory,series:spec.code,point:null,error:outcome.reason?.message||"No se pudo consultar"});
+    });
+  }
+  territorialCtl = null;
+  $("compare-territory").disabled = false;
+  $("compare-territory").textContent = "Actualizar comparación";
+  const data = territorialComparison.compute(kind, entries, item.territory);
+  if (!data.rows.some(r => r.value !== null)) {
+    $("territorial-status").textContent = "No se pudo obtener la comparación. Reinténtalo más tarde.";
+    return;
+  }
+  renderTerritorial(data, item, end, entries);
+}
+function renderTerritorial(data, item, end, entries) {
+  const config = territorialConfig[data.kind], fq = item.frequency, T2 = labels.territory;
+  const period = PL(end.period, fq);
+  const f2 = new Intl.NumberFormat("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const p2 = v => f2.format(v)+" %", sg2 = v => (v>0?"+":"")+f2.format(v);
+  const level = data.kind === "paro" ? p2 : v => fmt.format(v);
+  const days = [...new Set(entries.map(e => e.extracted_at).filter(Boolean).map(d => d.slice(0,10)))].sort();
+  $("territorial-status").textContent = "Comparación calculada con consulta en directo"+(days.length ? " · "+days.join(" / ")+" (UTC)" : "")+".";
+  $("territorial-value-head").textContent = config.value;
+  $("territorial-extra-head").textContent = config.extra;
+  $("territorial-caption").textContent = item.indicator+" · "+item.category+" · "+period+" · Posición: "+config.rank;
+  const rows = [];
+  const mine = data.rows.find(r => r.territory === item.territory);
+  const make = (pos, name, value, extra, status, cls) => {
+    const tr = document.createElement("tr");
+    if (cls) tr.className = cls;
+    const th = el("th", name); th.scope = "row";
+    const cells = [el("td", pos), th, el("td", value), el("td", extra), el("td", status || "—")];
+    cells[0].className = "num"; cells[2].className = "num"; cells[3].className = "num";
+    tr.append(cells[0], cells[1], cells[2], cells[3], cells[4]);
+    return tr;
+  };
+  const stat = r => r.status_code === 1 ? r.status : r.status ? "○ "+r.status : "—";
+  const extra = r => data.kind === "paro" ? (r.difference === null ? "—" : sg2(r.difference)+" pp") : (r.share === null ? "—" : p2(r.share));
+  if (data.national) rows.push(make("—", "España", level(data.national.value), data.kind === "paro" ? "—" : "100 %", stat(data.national), "national-row"));
+  for (const r of data.rows) rows.push(make(r.rank === null ? "—" : String(r.rank), T2(r.territory),
+    r.value === null ? "—" : level(r.value), extra(r), r.value === null ? "Sin dato" : stat(r), r.territory === item.territory ? "is-selected" : ""));
+  $("territorial-rows").replaceChildren(...rows);
+  $("territorial-table").hidden = false;
+  // Frase
+  const sentences = [];
+  if (mine && mine.value !== null && item.territory !== "España") {
+    if (data.kind === "paro" && mine.difference !== null) {
+      const d = mine.difference;
+      sentences.push(T2(item.territory)+" ("+p2(mine.value)+") "+(d === 0 ? "tiene la misma tasa que España" :
+        "está "+f2.format(Math.abs(d))+" puntos porcentuales "+(d > 0 ? "por encima" : "por debajo")+" de España")+" ("+p2(data.national.value)+") en "+period+".");
+    }
+    if (data.kind === "poblacion" && mine.share !== null)
+      sentences.push(T2(item.territory)+" reúne el "+p2(mine.share)+" de la población de España en "+period+".");
+    if (mine.rank !== null) sentences.push("Ocupa la posición "+mine.rank+" de "+data.ranked+" ("+config.rank+").");
+  } else if (item.territory === "España") sentences.push("Territorio seleccionado: España. La tabla ordena las 19 unidades en "+period+" ("+config.rank+").");
+  if (!data.complete) sentences.push("No se calcula la posición porque falta algún territorio.");
+  $("territorial-summary").textContent = sentences.join(" ");
+  $("territorial-plain").hidden = !sentences.length;
+  const notes = [];
+  if (data.missing.length) notes.push("Sin dato o con error: "+data.missing.map(m => T2(m.territory)+" ("+m.reason+")").join("; ")+".");
+  if (data.non_definitive) notes.push("Incluye datos que no constan como definitivos en el INE (marcados con ○).");
+  if (data.kind === "paro") notes.push("La EPA es una encuesta: las diferencias pequeñas entre territorios pueden estar dentro del error de muestreo, que esta aplicación no incorpora.");
+  notes.push("Diferencias descriptivas, sin contraste de significación.");
+  $("territorial-notes").textContent = notes.join(" ");
+  $("territorial-notes").hidden = false;
+  $("territorial-formula").textContent = data.method;
+  $("territorial-method").hidden = false;
+  lastComparison = data;
 }
 function headlineDelta(items) {
   const node=$("delta"), data=result.analysis, row=data?.rows[0];
@@ -393,6 +541,7 @@ function render(datasets, mode, count, message="") {
   chart();
   describeChanges(result.analysis);
   headlineDelta(items);
+  setupTerritorial();
   citation(items,mode);
   const summary=timeline.length?timeline.length+" de "+count+" periodos · "+items.length+(multi?" series.":" serie."):"No hay observaciones en la respuesta.";
   status(message ? message+" "+summary : summary);
@@ -413,6 +562,14 @@ async function request(path, signal) {
   if (!r.ok) throw new Error(body.error || "No se pudo completar la consulta.");
   return body;
 }
+function validSeries(data, spec, count) {
+  if (data.series!==spec.code || data.requested_periods!==count || !Array.isArray(data.points) ||
+      data.territory!==spec.territory || data.category!==spec.category || data.table!==selected.table ||
+      data.unit!==selected.unit || data.frequency!==selected.frequency) {
+    throw new Error("La respuesta no corresponde a la serie solicitada.");
+  }
+  return data;
+}
 async function loadSeries() {
   const picked = specs();
   if (!picked.length) return;
@@ -424,13 +581,7 @@ async function loadSeries() {
   $("phase").textContent = "Consultando " + (picked.length>1 ? picked.length+" series" : selected.indicator) + " · " + T(picked[0].territory) + "…";
   try {
     const items = await Promise.all(picked.map(async spec=>{
-      const data=await request("./api/series?"+new URLSearchParams({code:spec.code,n:count}),ctl.signal);
-      if (data.series!==spec.code || data.requested_periods!==count || !Array.isArray(data.points) ||
-          data.territory!==spec.territory || data.category!==spec.category || data.table!==selected.table ||
-          data.unit!==selected.unit || data.frequency!==selected.frequency) {
-        throw new Error("La respuesta no corresponde a la serie solicitada.");
-      }
-      return data;
+      return validSeries(await request("./api/series?"+new URLSearchParams({code:spec.code,n:count}),ctl.signal),spec,count);
     }));
     if (active !== ctl) return;
     $("phase").textContent = "Preparando el gráfico y la tabla…";
@@ -508,6 +659,7 @@ $("csv").addEventListener("click", () => {
   const lines = [headers, ...result.items.flatMap(v=>v.points.map(p => [p.period, p.value === null ? "" : String(p.value).replace(".", ","), p.status, p.status_code, v.unit, v.indicator, v.territory, v.category, v.frequency, v.table, v.series, v.table_url, v.api_url, v.extracted_at, v.source_mode]))];
   download("csv", "text/csv;charset=utf-8", "\uFEFF" + lines.map(line => line.map(x => '"' + String(x ?? "").replaceAll('"','""') + '"').join(";")).join("\r\n") + "\r\n");
 });
+$("compare-territory").addEventListener("click",()=>{ void compareTerritories(); });
 $("copy-cite").addEventListener("click",async()=>{
   const b=$("copy-cite");
   try { await navigator.clipboard.writeText($("cite-text").textContent); b.textContent="Cita copiada ✓"; }
@@ -518,7 +670,7 @@ $("json").addEventListener("click", () => {
   if(!result) return;
   const data=result.items.length===1 ? {...result.items[0],representation:result.representation} :
     {series:result.items,representation:result.representation,source_mode:result.mode,periods:result.timeline.map(p=>p.period)};
-  download("json", "application/json", JSON.stringify({...data,descriptive_analysis:result.analysis},null,2) + "\n");
+  download("json", "application/json", JSON.stringify({...data,descriptive_analysis:result.analysis,...(lastComparison&&!$("territorial-table").hidden?{territorial_comparison:lastComparison}:{})},null,2) + "\n");
 });
 $("svg-download").addEventListener("click",()=>{
   if (!result) return;

@@ -30,5 +30,13 @@ Alcance: `server.py`, `catalog.json`, `presets.json`, `snapshots.json`, `web/*`,
 - Periodos legibles en tablas, gráfico y análisis («4.º trim. 2026», «nov. 2026»); los datos exportados conservan el código oficial.
 - Mensaje específico cuando solo el índice general del IPC tiene dato de avance para el último mes.
 
+## Nuevos análisis descriptivos (tercera ronda)
+- Extremos del intervalo mostrado (paro e IPC) y posición del último dato; limitado a la ventana, con aviso expreso de que no es un récord histórico.
+- Crecimiento medio anual equivalente de la población (mínimo un año de intervalo).
+- Comparación territorial en directo (paro: diferencia en pp con España y posición; población: peso sobre España y posición). Sin posición si falta algún territorio.
+- Aviso permanente de error de muestreo en los análisis de la EPA.
+- Pruebas: `tests/test_compare.cjs`, ampliación de `tests/test_analysis.cjs` y `tests/smoke_compare.py`.
+
 ## Pendiente
-1. Contrastar en directo, con red hacia el INE, una muestra de series (valor, unidad, estado) frente a la tabla oficial.
+1. Variación mensual del IPC: requiere confirmar los códigos exactos de las series de la tabla 76125 con `tools/listar_series_tabla.py 76125`; no se añaden códigos sin verificar.
+2. Contrastada con el INE una muestra nacional (población, paro, IPC general); falta una serie regional.
