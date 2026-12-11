@@ -98,3 +98,11 @@ footer{border-top:2px solid var(--dark);margin-top:22px;padding-top:10px;font-si
 .example-help{margin:0 0 7px}
 @media(max-width:720px){.catalog-search{grid-template-columns:minmax(0,1fr) auto;gap:6px}.catalog-search button{padding-inline:8px;font-size:12px}}
 .catalog-group-label{background:var(--cream);padding:5px 13px;color:var(--accent-dark);border-bottom:1px solid var(--border);font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.descriptive{margin:18px 0;padding:13px;border:1px solid var(--border);border-top:3px solid var(--dark)}
+.descriptive h3{margin:0;color:var(--dark);font-size:12px;letter-spacing:.11em}
+.descriptive-plain{padding:9px 10px;margin:9px 0 5px;border-left:3px solid var(--accent);background:var(--cream)}
+.descriptive-plain strong{display:block;font-size:.81em;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.descriptive-plain span{font-size:.92em}
+.descriptive table th[scope="row"]{text-transform:none;letter-spacing:normal}
+.descriptive-method{border-top:1px solid var(--border);font-size:13px}
+@media(max-width:420px){.descriptive{padding:9px}}

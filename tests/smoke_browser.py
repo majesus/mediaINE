@@ -41,6 +41,9 @@ with sync_playwright() as pw:
         assert len({round(b["x"]) for b in boxes}) == (3 if width == 1253 else 1)
         assert len({round(b["y"]) for b in boxes}) == (3 if width == 1253 else 9)
         assert page.locator("#mode").text_content() == "INE · Copia local"
+        expect(page.locator("#descriptive-title")).to_have_text("Cambios y brechas")
+        expect(page.locator("#descriptive-caption")).to_contain_text("Mismo trimestre")
+        expect(page.locator("#descriptive-warning")).to_contain_text("no constan como definitivos")
         assert not queries
         expect(page.locator("#territory option")).to_have_count(20)
         expect(page.locator("#category input")).to_have_count(3)
@@ -134,6 +137,8 @@ with sync_playwright() as pw:
         assert page.locator("#display-mode").input_value() == "series"
         page.locator("#count").select_option("12")
         expect(page.locator("#plot path[data-curve]")).to_have_count(2)
+        expect(page.locator("#descriptive-summary")).to_contain_text("2,63 puntos mayor")
+        expect(page.locator("#descriptive-rows tr")).to_have_count(3)
         assert all(" C " in p.get_attribute("d") for p in page.locator("#plot path[data-curve]").all())
         expect(page.locator("#rows tr")).to_have_count(24)
         expect(page.locator("#source")).to_contain_text("EPA667963")
@@ -163,10 +168,12 @@ with sync_playwright() as pw:
             page.locator("#json").click()
         payload=json.loads(Path(downloaded.value.path()).read_text())
         assert {s["series"] for s in payload["series"]} == {"EPA667963","EPA667687"}
+        assert payload["descriptive_analysis"]["gap"]["current"]["value"] == 2.63
         page.locator("#display-mode").select_option("total")
         expect(page.locator("#scope")).to_contain_text("Ambos sexos")
         expect(page.locator("#latest")).to_contain_text("10,5 %")
         expect(page.locator("#source")).to_contain_text("No se promedian")
+        expect(page.locator("#descriptive-rows tr")).to_have_count(1)
         assert queries[-1] == ("EPA667825",12)
         page.locator("#display-mode").select_option("series")
         page.locator("#count").select_option("4")

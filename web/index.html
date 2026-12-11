@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="stylesheet" href="./styles.css?v=4"><script defer src="./chart.js?v=1"></script><script defer src="./app.js?v=4"></script>
+  <link rel="stylesheet" href="./styles.css?v=5"><script defer src="./chart.js?v=1"></script><script defer src="./analysis.js?v=1"></script><script defer src="./app.js?v=5"></script>
 </head>
 <body>
 <div class="wrap">
@@ -70,6 +70,20 @@
             <div id="plot"></div>
             <div class="figure-foot"><figcaption id="caption"></figcaption><button id="svg-download" type="button">Descargar gráfico SVG ↓</button></div>
           </figure>
+          <section id="descriptive" class="descriptive" aria-labelledby="descriptive-title" hidden>
+            <div class="panelhead"><h3 id="descriptive-title">Cambios y brechas</h3><span class="badge">Análisis descriptivo</span></div>
+            <p class="descriptive-plain"><strong>En palabras sencillas</strong><span id="descriptive-summary"></span></p>
+            <table><caption id="descriptive-caption"></caption>
+              <thead><tr><th scope="col">Serie</th><th scope="col" class="num" id="descriptive-prev"></th><th scope="col" class="num" id="descriptive-now"></th><th scope="col" class="num">Cambio</th></tr></thead>
+              <tbody id="descriptive-rows"></tbody>
+            </table>
+            <p class="hint" id="descriptive-warning" hidden></p>
+            <details class="descriptive-method"><summary>Cómo se calcula</summary>
+              <p class="hint" id="descriptive-formula"></p>
+              <p class="hint">Solo se comparan los periodos indicados del mismo territorio, tabla y unidad. Un guion indica que falta un dato; no se sustituye por cero ni por un periodo más antiguo. Estos resultados no son contrastes de significación ni explican las causas del cambio.</p>
+              <p class="hint"><a id="descriptive-source" target="_blank" rel="noopener noreferrer">Abrir tabla oficial del INE ↗</a>. La ficha JSON incluye las cifras y fórmulas del análisis.</p>
+            </details>
+          </section>
           <table><caption>Valores publicados por el INE</caption><thead id="table-head"></thead><tbody id="rows"></tbody></table>
           <div id="source" class="source"></div>
           <div class="actions"><button type="button" id="csv">Descargar CSV ↓</button><button type="button" id="json">Ficha y datos JSON ↓</button></div>

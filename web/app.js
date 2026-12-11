@@ -265,12 +265,75 @@ new ResizeObserver(() => {
   const w=$("plot").clientWidth;
   if (result && w && Math.max(270,w)!==chartWidth) chart();
 }).observe($("plot"));
+const changeFmt=new Intl.NumberFormat("es-ES",{maximumFractionDigits:2});
+const signed = value => (value>0 ? "+" : "") + changeFmt.format(value);
+function describeChanges(data) {
+  $("descriptive").hidden=!data;
+  if (!data) return;
+  const {kind,rows,gap}=data;
+  const deltaUnit = kind==="poblacion"?" personas":" puntos porcentuales";
+  const desc=row=>row.change===null?"sin comparación para esos periodos":
+    row.change===0?"sin cambio en los valores publicados":
+      (row.change>0?"sube ":"baja ")+changeFmt.format(Math.abs(row.change))+deltaUnit+
+        (row.relative==null?"":" ("+signed(row.relative)+" %)");
+  const sentences=[];
+  if (gap?.current) {
+    const v=gap.current.value;
+    sentences.push("En "+gap.current.period+", la tasa de paro de las mujeres " +
+      (v===0?"es igual a la de los hombres en los datos publicados.":
+        "es "+changeFmt.format(Math.abs(v))+" puntos "+(v>0?"mayor":"menor")+" que la de los hombres."));
+    if(gap.change!==null) sentences.push("La diferencia mujeres − hombres "+
+      (gap.change===0?"no varía":"cambia "+signed(gap.change)+" puntos porcentuales")+" respecto a "+data.reference_period+".");
+  } else {
+    sentences.push((kind==="ipc"?"Cambio de la tasa interanual: ":"")+rows.map(r=>r.label+": "+desc(r)).join("; ")+".");
+  }
+  if(kind==="ipc") {
+    const general=rows.find(r=>r.label==="Índice general");
+    if (general?.current) {
+      const v=general.current.value;
+      sentences.push("El índice general "+(v===0?"es igual al de hace un año.":v>0?
+        "sigue por encima del de hace un año.":"está por debajo del de hace un año."));
+    }
+    if (rows.length>1 && rows.every(r=>r.current)) {
+      const max=Math.max(...rows.map(r=>r.current.value)), top=rows.filter(r=>r.current.value===max);
+      if (top.length<rows.length)
+        sentences.push("Entre las series seleccionadas, "+top.map(r=>r.label).join(" y ")+" registra"+
+          (top.length>1?"n":"")+" la mayor tasa interanual: "+changeFmt.format(max)+" %.");
+      else sentences.push("Las series seleccionadas tienen la misma tasa interanual publicada.");
+    }
+  }
+  $("descriptive-summary").textContent=sentences.join(" ");
+  $("descriptive-caption").textContent=data.comparison+" · "+data.territory+(kind==="ipc"?" · Tasas interanuales":kind==="poblacion"?" · Personas":"");
+  $("descriptive-prev").textContent=data.reference_period;
+  $("descriptive-now").textContent=data.current_period;
+  const shown=gap?[...rows,gap]:rows;
+  $("descriptive-rows").replaceChildren(...shown.map(row=>{
+    const tr=el("tr",""), title=el("th",row.label); title.scope="row"; tr.append(title);
+    const level=kind==="poblacion"?"":row===gap?" pp":" %";
+    const changeSuffix=row.unit==="pp"?" pp":"";
+    for(const text of [row.reference?fmt.format(row.reference.value)+level:"—",row.current?fmt.format(row.current.value)+level:"—",
+      row.change==null?"—":signed(row.change)+changeSuffix+(row.relative==null?"":" ("+signed(row.relative)+" %)")]) {
+      const td=el("td",text);td.className="num";tr.append(td);
+    }
+    return tr;
+  }));
+  const notices=["Diferencias descriptivas, sin contraste de significación."];
+  if(shown.some(r=>r.change===null)) notices.push(kind==="poblacion"&&result.items[0].requested_periods===4?
+    "Para comparar con el mismo trimestre de hace un año, selecciona al menos 8 trimestres.":
+    "Falta al menos una observación para los periodos comparados.");
+  if(data.non_definitive) notices.push("El análisis incluye datos que no constan como definitivos en el INE.");
+  if(kind==="poblacion"&&rows.some(r=>r.change!==null&&r.relative===null)) notices.push("No se calcula un porcentaje sobre una población inicial igual a cero.");
+  $("descriptive-warning").textContent=notices.join(" ");
+  $("descriptive-warning").hidden=!notices.length;
+  $("descriptive-formula").textContent=data.method;
+  $("descriptive-source").href=tableURL(data.table);
+}
 function render(datasets, mode, count, message="") {
   const timeline=timelineFor(datasets,count);
   const orders = new Set(timeline.map(p=>p.order));
   const items = datasets.map(v=>({...v,source_mode:mode,points:v.points.filter(p=>orders.has(p.order))}));
   const multi=items.length>1;
-  result = {items,timeline,mode,representation:view};
+  result = {items,timeline,mode,representation:view,analysis:descriptiveAnalysis.compute(selected.id,items,timeline)};
   $("mode").textContent = mode === "directo" ? "INE · Consulta en directo" : "INE · Copia local";
   $("mode").dataset.mode = mode;
   $("scope").textContent = multi ?
@@ -305,6 +368,7 @@ function render(datasets, mode, count, message="") {
     "Total publicado por el INE para ambos sexos; la aplicación no calcula un agregado."));
   $("report").hidden = false;
   chart();
+  describeChanges(result.analysis);
   const summary=timeline.length?timeline.length+" de "+count+" periodos · "+items.length+(multi?" series.":" serie."):"No hay observaciones en la respuesta.";
   status(message ? message+" "+summary : summary);
 }
@@ -423,7 +487,7 @@ $("json").addEventListener("click", () => {
   if(!result) return;
   const data=result.items.length===1 ? {...result.items[0],representation:result.representation} :
     {series:result.items,representation:result.representation,source_mode:result.mode,periods:result.timeline.map(p=>p.period)};
-  download("json", "application/json", JSON.stringify(data,null,2) + "\n");
+  download("json", "application/json", JSON.stringify({...data,descriptive_analysis:result.analysis},null,2) + "\n");
 });
 $("svg-download").addEventListener("click",()=>{
   if (!result) return;
