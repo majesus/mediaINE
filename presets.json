@@ -1,0 +1,11 @@
+[
+  {"id":"poblacion-total","code":"ECP320","title":"¿Cuántas personas viven en España?","terms":"habitantes residentes población total"},
+  {"id":"poblacion-mujeres","code":"ECP318","title":"¿Cuántas mujeres viven en España?","terms":"habitantes residentes población femenina"},
+  {"id":"poblacion-hombres","code":"ECP319","title":"¿Cuántos hombres viven en España?","terms":"habitantes residentes población masculina"},
+  {"id":"paro-espana","code":"EPA667825","title":"¿Cómo ha cambiado la tasa de paro en España?","terms":"desempleo EPA tasa de paro media anual"},
+  {"id":"paro-andalucia","code":"EPA667830","title":"¿Cómo ha cambiado la tasa de paro en Andalucía?","terms":"desempleo EPA tasa de paro media anual"},
+  {"id":"paro-mujeres","code":"EPA667687","title":"¿Cuál es la tasa de paro de las mujeres en España?","terms":"desempleo EPA tasa de paro femenina media anual"},
+  {"id":"ipc-general","code":"IPC290750","title":"¿Cómo han variado los precios respecto a hace un año?","terms":"inflación precios IPC general coste de vida"},
+  {"id":"ipc-alimentos","code":"IPC290754","title":"¿Cómo han variado los precios de los alimentos?","terms":"inflación IPC alimentos alimentación cesta de la compra precios bebidas"},
+  {"id":"ipc-transporte","code":"IPC290774","title":"¿Cómo han variado los precios del transporte?","terms":"inflación IPC transporte precios"}
+]

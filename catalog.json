@@ -555,6 +555,14 @@
         "category": "Alimentos y bebidas no alcohólicas",
         "unit_id": 135,
         "scale_id": 1
+      },
+      {
+        "code": "IPC290774",
+        "name": "Nacional. Transporte. Variación anual.",
+        "territory": "España",
+        "category": "Transporte",
+        "unit_id": 135,
+        "scale_id": 1
       }
     ]
   }

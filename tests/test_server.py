@@ -30,11 +30,32 @@ class Tests(unittest.TestCase):
         return transform(payload(self.spec, rows), self.entry, self.spec, limit, "url", "utc")
 
     def test_catalog(self):
-        self.assertEqual(len(SERIES), 65)
+        self.assertEqual(len(SERIES), 66)
         self.assertEqual(len(SERIES), sum(len(e["series"]) for e in CATALOG))
         for e in CATALOG:
             self.assertEqual(len(e["series"]), len({(s["territory"], s["category"]) for s in e["series"]}))
             self.assertTrue(all(s["scale_id"] == 1 for s in e["series"]))
+
+    def test_nine_guided_views_without_upstream(self):
+        with patch("server.ine_fetch") as fake:
+            status, _, body = call("/api/guided")
+        fake.assert_not_called()
+        self.assertEqual(status, "200 OK")
+        r = json.loads(body)
+        self.assertEqual(len(r["presets"]), 9)
+        self.assertEqual(len({p["id"] for p in r["presets"]}), 9)
+        self.assertEqual({p["code"] for p in r["presets"]}, set(r["snapshots"]))
+        for code, result in r["snapshots"].items():
+            entry, spec = SERIES[code]
+            self.assertEqual(result["table"], entry["table"])
+            self.assertEqual(result["territory"], spec["territory"])
+            self.assertEqual(result["category"], spec["category"])
+            self.assertEqual(result["official_series_name"], spec["name"])
+            self.assertEqual(result["api_url"], API + code + "?nult=24")
+            self.assertTrue(result["extracted_at"].endswith("+00:00"))
+            self.assertTrue(0 < len(result["points"]) <= 24)
+            self.assertTrue(any(x["value"] is not None for x in result["points"]))
+            self.assertEqual([x["order"] for x in result["points"]], sorted({x["order"] for x in result["points"]}))
 
     def test_periods_use_codes_not_utc_date(self):
         self.assertEqual(period("trimestral", 2026, 19)[0], "2026-T1")

@@ -17,6 +17,7 @@ CATALOG = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 SERIES = {s["code"]: (entry, s) for entry in CATALOG for s in entry["series"]}
 FILES = {"/": ("index.html", "text/html"), "/styles.css": ("styles.css", "text/css"),
          "/app.js": ("app.js", "text/javascript")}
+PRESETS = json.loads((ROOT / "presets.json").read_text(encoding="utf-8"))
 LIMITS = ("4", "8", "12", "24")
 API = "https://servicios.ine.es/wstempus/js/es/DATOS_SERIE/"
 CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
@@ -109,6 +110,14 @@ def app(environ, start_response):
         return send("200 OK", mime, (ROOT / "web" / name).read_bytes())
     if path == "/api/catalog":
         return reply("200 OK", CATALOG)
+    if path == "/api/guided":
+        try:
+            snapshots = json.loads((ROOT / "snapshots.json").read_text(encoding="utf-8"))
+            if not isinstance(snapshots, dict):
+                raise ValueError("Formato no válido")
+        except (OSError, ValueError):
+            snapshots = {}
+        return reply("200 OK", {"catalog": CATALOG, "presets": PRESETS, "snapshots": snapshots})
     if path != "/api/series":
         return reply("404 Not Found", {"error": "Ruta no disponible."})
     try:

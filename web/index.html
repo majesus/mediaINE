@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="stylesheet" href="./styles.css"><script defer src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=2"><script defer src="./app.js?v=2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -17,8 +17,12 @@
   <main id="contenido" tabindex="-1">
     <section class="panel choose" aria-labelledby="topics">
       <div class="panelhead"><h2 id="topics">01 / Elige una consulta</h2><span class="badge">Sin cuenta ni clave</span></div>
-      <label class="sr" for="search">Buscar en el catálogo guiado</label>
-      <input id="search" type="search" placeholder="Buscar por tema, territorio o número de tabla" autocomplete="off">
+      <p class="hint" id="guide-help">Pulsa una tarjeta para ver sus datos de partida. Cambia los filtros para consultar el INE sin pulsar ningún botón.</p>
+      <label for="search" class="search-label">Filtrar tarjetas de mediaINE</label>
+      <div class="catalog-search">
+        <input id="search" type="search" placeholder="Ej.: España, Andalucía, tasa de paro" autocomplete="off">
+        <a href="https://www.ine.es/dyngs/INEbase/es/index.htm?padre=0" target="_blank" rel="noopener noreferrer">Buscar otras tablas en INEbase</a>
+      </div>
       <p class="hint" id="matches" aria-live="polite"></p>
       <div id="choices" class="choices"></div>
     </section>
@@ -34,16 +38,20 @@
             <select id="count"><option value="4"></option><option value="8"></option><option value="12" selected></option><option value="24"></option></select>
             <p id="unit" class="hint"></p>
           </fieldset>
-          <div class="actions"><button id="submit" class="primary" type="submit" disabled>Consultar al INE</button><button type="button" id="cancel" hidden>Cancelar</button></div>
+          <div class="actions"><button id="submit" class="primary" type="submit" disabled>Actualizar en el INE</button><button type="button" id="cancel" hidden>Cancelar</button></div>
         </form>
         <details><summary>Cómo interpretar esta serie</summary><p id="method" class="hint"></p></details>
         <a id="table-link" hidden target="_blank" rel="noopener noreferrer">Abrir tabla oficial ↗</a>
       </section>
       <section class="panel d output" aria-labelledby="results">
-        <h2 id="results">03 / Resultado y fuente</h2>
+        <div class="panelhead"><h2 id="results" tabindex="-1">03 / Resultado y fuente</h2><a class="to-filters" href="#filters">Cambiar filtros ↑</a></div>
         <p id="status" role="status" aria-live="polite">Cargando el catálogo…</p>
+        <div id="progress" class="query-progress" hidden>
+          <div class="query-step"><div><span class="progress-kicker">Consulta en directo</span><strong id="phase" role="status"></strong></div><span id="elapsed" aria-hidden="true">0 s</span></div>
+          <progress aria-label="Consulta en curso"></progress>
+        </div>
         <div id="report" hidden>
-          <div class="headline"><p id="scope"></p><p id="latest"></p></div>
+          <div class="headline"><p id="mode" class="data-mode"></p><p id="scope"></p><p id="latest"></p></div>
           <figure id="figure" hidden><div id="plot"></div><figcaption id="caption"></figcaption></figure>
           <table><caption>Valores publicados por el INE</caption><thead><tr><th scope="col">Periodo</th><th scope="col" class="num">Valor</th><th scope="col">Estado</th></tr></thead><tbody id="rows"></tbody></table>
           <div id="source" class="source"></div>
