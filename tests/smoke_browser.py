@@ -49,13 +49,46 @@ with sync_playwright() as pw:
         expect(page.locator("#category input")).to_have_count(14)
         expect(page.locator("#territory")).to_be_disabled()
         assert not queries
-        page.locator("#search").fill("España")
-        assert a.count() == 8
-        page.locator("#search").fill("tasa de paro")
-        assert a.count() == 3
-        page.locator("#search").fill("Andalucia")
-        assert a.count() == 1
-        a.first.click()
+        search=page.locator("#search")
+        expect(page.locator("#available-count")).to_have_text("134 series")
+        page.locator("#browse-catalog").click()
+        expect(page.get_by_role("option").and_(page.locator(".catalog-option"))).to_have_count(134)
+        search.press("Escape")
+        expect(page.locator("#catalog-options")).to_be_hidden()
+        search.fill("España")
+        expect(page.locator(".catalog-option")).to_have_count(20)
+        assert a.count()==9
+        search.fill("tasa de paro")
+        expect(page.locator(".catalog-option")).to_have_count(60)
+        search.fill("paro Andalucia")
+        expect(page.locator(".catalog-option")).to_have_count(3)
+        expect(page.locator(".catalog-option").first).to_contain_text("Media anual")
+        search.fill("paro trimestral")
+        expect(page.locator("#matches")).to_contain_text("No hay coincidencias")
+        expect(page.locator("#catalog-options")).to_be_hidden()
+        search.fill("precio de la vivienda")
+        expect(page.locator("#matches")).to_contain_text("No hay coincidencias")
+        search.fill("IPC vivienda")
+        expect(page.locator(".catalog-option")).to_have_count(1)
+        search.fill("paro andalucia mujeres")
+        expect(page.locator(".catalog-option")).to_have_count(1)
+        search.press("ArrowDown")
+        expect(search).to_have_attribute("aria-activedescendant","catalog-option-0")
+        search.press("Enter")
+        expect(page.locator("#scope")).to_contain_text("Andalucía · Mujeres")
+        expect(page.locator("#mode")).to_have_text("INE · Copia local")
+        assert queries == []
+        search.fill("población murcia mujeres")
+        expect(page.locator(".catalog-option")).to_have_count(1)
+        code=page.locator(".catalog-option").get_attribute("data-code")
+        with page.expect_request(lambda r: "/api/series?" in r.url) as live:
+            page.locator(".catalog-option").click()
+        assert code in live.value.url
+        expect(page.locator("#territory")).to_have_value("Murcia, Región de")
+        expect(page.locator("#category-summary")).to_contain_text("Mujeres")
+        expect(page.locator("#status")).to_contain_text("El INE no está disponible.")
+        page.locator('[data-id="paro-andalucia"]').click()
+        queries.clear()
         assert "Andalucía" in page.locator("#scope").text_content()
         assert page.locator("#mode").text_content() == "INE · Copia local"
         assert queries == []

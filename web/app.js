@@ -4,7 +4,8 @@ const fmt = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
 const dateFmt = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Madrid" });
 const tableURL = id => "https://www.ine.es/jaxiT3/Tabla.htm?t=" + id;
 const unitString = (value, unit) => fmt.format(value) + (unit === "%" ? " %" : " personas");
-let catalog = [], cards = [], snapshots = {}, selected, active = null, result = null;
+let catalog = [], cards = [], searchIndex = [], suggestions = [], suggestionIndex = -1;
+let snapshots = {}, selected, active = null, result = null;
 let pending = null, clock = null, marked = new Set(), view = "series", chartWidth = 0;
 const maxMarked = 4;
 const allSexes = ["Hombres", "Mujeres"];
@@ -92,7 +93,7 @@ function changed() {
   resetResult(specs().length ? "Preparando la consulta…" : "Marca al menos una opción para ver resultados.");
   if (specs().length) pending=setTimeout(loadSeries,160);
 }
-function choose(card) {
+function choose(card, fetchIfMissing=false) {
   selected = card.entry;
   view = "series";
   $("category-menu").open = false;
@@ -117,34 +118,123 @@ function choose(card) {
   $("submit").disabled = false;
   syncCards();
   if (!showSnapshots([card.spec], +$("count").value)) {
-    status("No está disponible la copia inicial. Cambia un filtro o pulsa «Actualizar en el INE».");
+    if (fetchIfMissing) void loadSeries();
+    else status("No está disponible la copia inicial. Cambia un filtro o pulsa «Actualizar en el INE».");
   }
 }
 const plain = s => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-function filter() {
-  const tokens = plain($("search").value).match(/[a-z0-9]+/g) || [];
-  const items = cards.filter(card => {
-    const {entry, spec} = card;
-    const searchable = plain([entry.theme, card.title, entry.indicator, entry.table, card.terms, spec.territory, spec.category].join(" "));
-    return tokens.every(t => searchable.includes(t));
-  });
-  const count = items.length;
-  $("matches").textContent = count
-    ? count + " de " + cards.length + " tarjetas de mediaINE."
-    : "Ninguna tarjeta coincide. Para otros territorios, abre una tarjeta del tema y cambia el filtro Territorio; para otras tablas, ve a INEbase.";
-  $("choices").replaceChildren(...items.map(card => {
-    const b = document.createElement("button"), tag = document.createElement("small");
-    b.className = "choice";
-    b.type = "button";
-    b.dataset.id = card.id;
-    b.dataset.code = card.spec.code;
-    tag.textContent = card.entry.theme + " / " + card.entry.table;
-    b.append(tag, document.createTextNode(card.title));
-    b.addEventListener("click", () => {
-      choose(card);
-      $("results").focus({preventScroll:true});
-      $("results").scrollIntoView({block:"start"});
-    });
+const stopWords = new Set("a al con como de del el en la las lo los me para por que se un una y".split(" "));
+const words = s => (plain(s).match(/[a-z0-9]+/g) || []).filter(w=>!stopWords.has(w));
+const searchAliases = {
+  poblacion: "residentes habitantes demografia",
+  paro: "desempleo EPA parado parados laboral",
+  ipc: "inflacion precios variacion interanual coste vida"
+};
+function buildSearchIndex() {
+  const territoryAlias = {
+    "Asturias, Principado de":"Asturias",
+    "Balears, Illes":"Baleares Islas Baleares",
+    "Comunitat Valenciana":"Valencia Comunidad Valenciana",
+    "Madrid, Comunidad de":"Comunidad Madrid",
+    "Murcia, Región de":"Region Murcia",
+    "País Vasco":"Euskadi",
+    "Rioja, La":"La Rioja"
+  };
+  return catalog.flatMap(entry=>entry.series.map(spec=>{
+    const gender=spec.category==="Hombres"?"masculino varones":spec.category==="Mujeres"?"femenino":
+      ["Ambos sexos","Total"].includes(spec.category)?"total ambos sexos":"";
+    const national=spec.territory==="España"?"nacional":"";
+    const periodic=({anual:"año años",trimestral:"trimestre trimestres",mensual:"mes meses"})[entry.frequency];
+    const label=entry.id==="ipc"?"IPC: "+spec.category:entry.indicator;
+    return {entry,spec,label,detail:[spec.territory,entry.id==="ipc"?"Mensual · variación interanual":
+      [spec.category,entry.frequency==="anual"?"Media anual":"Trimestral"].join(" · ")].join(" · "),
+      tokens:[...new Set(words([entry.id,entry.theme,entry.indicator,entry.table,entry.frequency,periodic,
+        spec.code,spec.territory,spec.category,national,gender,territoryAlias[spec.territory],searchAliases[entry.id]].join(" ")))]};
+  }));
+}
+function matchingSeries(value) {
+  const tokens=words(value);
+  // «Precio de la vivienda» no es el grupo Vivienda del IPC.
+  const realEstate=/(?:precio[s]? (?:de (?:la )?)?vivienda|precio[s]? (?:de )?(?:los )?pisos|hipoteca[s]?|alquiler(?:es)?)/.test(plain(value))
+    && !tokens.includes("ipc") && !tokens.includes("inflacion");
+  return searchIndex.filter(row=>!(realEstate&&row.entry.id==="ipc")
+    && tokens.every(t=>row.tokens.some(w=>w.startsWith(t))));
+}
+function closeCatalog() {
+  $("search").setAttribute("aria-expanded","false");
+  $("search").removeAttribute("aria-activedescendant");
+  $("browse-catalog").textContent="Ver catálogo";
+  $("browse-catalog").setAttribute("aria-expanded","false");
+  $("catalog-options").hidden=true;
+  $("matches").hidden=true;
+  suggestionIndex=-1;
+}
+function showCatalog() {
+  suggestions=matchingSeries($("search").value);
+  suggestionIndex=-1;
+  $("search").removeAttribute("aria-activedescendant");
+  const heading = $("search").value.trim() ? " coincidencias" : " series disponibles";
+  const n=suggestions.length;
+  $("matches").textContent=n ? (n===1?"1 coincidencia":n+heading) + " en mediaINE." :
+    "No hay coincidencias en mediaINE. Puedes buscar esa consulta en INEbase.";
+  $("matches").hidden=false;
+  $("search").setAttribute("aria-expanded",String(n>0));
+  $("catalog-options").hidden=!n;
+  $("browse-catalog").textContent="Ver todo";
+  $("browse-catalog").setAttribute("aria-expanded",String(n>0));
+  if (!$("search").value.trim()) $("browse-catalog").textContent="Cerrar catálogo";
+  const groups=[];
+  for (const [i,row] of suggestions.entries()) {
+    if (i===0||row.entry.id!==suggestions[i-1].entry.id) {
+      const group=el("div","");
+      group.setAttribute("role","group");
+      group.setAttribute("aria-label",row.entry.theme);
+      const label=el("div",row.entry.theme);
+      label.className="catalog-group-label";
+      label.setAttribute("aria-hidden","true");
+      group.append(label);
+      groups.push(group);
+    }
+    const option=el("div","");
+    option.className="catalog-option";
+    option.id="catalog-option-"+i;
+    option.dataset.index=String(i);
+    option.dataset.code=row.spec.code;
+    option.setAttribute("role","option");
+    option.setAttribute("aria-selected","false");
+    option.append(el("strong",row.label),el("small",row.detail));
+    groups.at(-1).append(option);
+  }
+  $("catalog-options").replaceChildren(...groups);
+  $("catalog-options").scrollTop=0;
+}
+function activateSuggestion(i) {
+  if (!suggestions[i]) return;
+  if (suggestionIndex>=0) $("catalog-option-"+suggestionIndex)?.setAttribute("aria-selected","false");
+  suggestionIndex=i;
+  const option=$("catalog-option-"+i);
+  option.setAttribute("aria-selected","true");
+  $("search").setAttribute("aria-activedescendant",option.id);
+  option.scrollIntoView({block:"nearest"});
+}
+function openChoice(choice, live=false) {
+  closeCatalog();
+  choose(choice,live);
+  $("results").focus({preventScroll:true});
+  $("results").scrollIntoView({block:"start"});
+}
+function chooseSuggestion(i) {
+  const row=suggestions[i];
+  if (!row) return;
+  $("search").value="";
+  openChoice(row,true);
+}
+function showExamples() {
+  $("choices").replaceChildren(...cards.map(card=>{
+    const b=el("button",""), tag=el("small",card.entry.theme+" / "+card.entry.table);
+    b.className="choice"; b.type="button"; b.dataset.id=card.id; b.dataset.code=card.spec.code;
+    b.append(tag,document.createTextNode(card.title));
+    b.addEventListener("click",()=>openChoice(card));
     return b;
   }));
   syncCards();
@@ -288,7 +378,34 @@ $("category-menu").addEventListener("keydown", e=>{
 });
 $("display-mode").addEventListener("change",()=>{ view=$("display-mode").value; changed(); });
 $("count").addEventListener("change",changed);
-$("search").addEventListener("input", filter);
+$("search").addEventListener("input",()=>{if($("search").value.trim()) showCatalog();else closeCatalog();});
+$("browse-catalog").addEventListener("click",()=>{
+  if ($("search").getAttribute("aria-expanded")==="true" && !$("search").value.trim()) closeCatalog();
+  else { $("search").value=""; showCatalog(); $("search").focus({preventScroll:true}); }
+});
+$("search").addEventListener("keydown",e=>{
+  if (e.isComposing) return;
+  const open=$("search").getAttribute("aria-expanded")==="true";
+  if(e.key==="Escape"&&!$("matches").hidden){e.preventDefault();closeCatalog();return;}
+  if(e.key==="Tab"){closeCatalog();return;}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault();
+    if(!open) showCatalog();
+    const next=suggestionIndex<0 ? (e.key==="ArrowDown"?0:suggestions.length-1)
+      : Math.max(0,Math.min(suggestions.length-1,suggestionIndex+(e.key==="ArrowDown"?1:-1)));
+    activateSuggestion(next);
+  }
+  if(e.key==="Enter"&&open){
+    e.preventDefault();
+    if(suggestionIndex>=0||suggestions.length===1) chooseSuggestion(Math.max(0,suggestionIndex));
+    else activateSuggestion(0);
+  }
+});
+$("catalog-options").addEventListener("click",e=>{
+  const option=e.target.closest(".catalog-option");
+  if(option) chooseSuggestion(Number(option.dataset.index));
+});
+document.addEventListener("click",e=>{if(!$("catalog-picker").contains(e.target))closeCatalog();});
 function download(ext, type, content) {
   const url = URL.createObjectURL(new Blob([content], {type}));
   const a = document.createElement("a");
@@ -319,6 +436,10 @@ request("./api/guided").then(data => {
   const byCode = new Map(catalog.flatMap(entry => entry.series.map(spec => [spec.code, {entry,spec}])));
   cards = data.presets.filter(x => byCode.has(x.code)).map(x => ({...x,...byCode.get(x.code)}));
   if (!cards.length) throw new Error("Catálogo sin tarjetas.");
-  filter();
+  searchIndex=buildSearchIndex();
+  $("available-count").textContent=searchIndex.length+" series";
+  $("search").disabled=false;
+  $("browse-catalog").disabled=false;
+  showExamples();
   choose(cards[0]);
 }).catch(() => status("No se pudo cargar el catálogo. Vuelve a abrir la página."));
