@@ -1,0 +1,561 @@
+[
+  {
+    "id": "poblacion",
+    "table": 59238,
+    "theme": "Población",
+    "question": "¿Cuántas personas viven en España?",
+    "indicator": "Población residente",
+    "frequency": "trimestral",
+    "unit": "personas",
+    "note": "Cifra de residentes al inicio de cada trimestre. No es un flujo ni una suma trimestral. Los datos pueden revisarse.",
+    "table_title": "Población residente por fecha, sexo y edad",
+    "series": [
+      {
+        "code": "ECP320",
+        "name": "Total Nacional. Todas las edades. Total. Población. Número.",
+        "territory": "España",
+        "category": "Total",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP319",
+        "name": "Total Nacional. Todas las edades. Hombres. Población. Número.",
+        "territory": "España",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 1
+      },
+      {
+        "code": "ECP318",
+        "name": "Total Nacional. Todas las edades. Mujeres. Población. Número.",
+        "territory": "España",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 1
+      }
+    ]
+  },
+  {
+    "id": "paro",
+    "table": 72988,
+    "theme": "Empleo",
+    "question": "¿Cómo ha cambiado la tasa de paro?",
+    "indicator": "Tasa de paro (EPA, media anual)",
+    "frequency": "anual",
+    "unit": "%",
+    "note": "Porcentaje de personas paradas respecto a la población activa del grupo, no respecto a todos los residentes. La tabla ofrece medias anuales; no son los últimos datos trimestrales de la EPA. No se hacen contrastes de significación.",
+    "table_title": "Tasas de paro por distintos grupos de edad, sexo y comunidad autónoma",
+    "series": [
+      {
+        "code": "EPA667825",
+        "name": "Tasa de paro de la población. Ambos sexos. Total Nacional. Total.",
+        "territory": "España",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667963",
+        "name": "Tasa de paro de la población. Hombres. Total Nacional. Total.",
+        "territory": "España",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667687",
+        "name": "Tasa de paro de la población. Mujeres. Total Nacional. Total.",
+        "territory": "España",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667830",
+        "name": "Tasa de paro de la población. Ambos sexos. Andalucía. Total.",
+        "territory": "Andalucía",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667968",
+        "name": "Tasa de paro de la población. Hombres. Andalucía. Total.",
+        "territory": "Andalucía",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667692",
+        "name": "Tasa de paro de la población. Mujeres. Andalucía. Total.",
+        "territory": "Andalucía",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667837",
+        "name": "Tasa de paro de la población. Ambos sexos. Aragón. Total.",
+        "territory": "Aragón",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667975",
+        "name": "Tasa de paro de la población. Hombres. Aragón. Total.",
+        "territory": "Aragón",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667699",
+        "name": "Tasa de paro de la población. Mujeres. Aragón. Total.",
+        "territory": "Aragón",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667844",
+        "name": "Tasa de paro de la población. Ambos sexos. Asturias, Principado de. Total.",
+        "territory": "Asturias, Principado de",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667982",
+        "name": "Tasa de paro de la población. Hombres. Asturias, Principado de. Total.",
+        "territory": "Asturias, Principado de",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667706",
+        "name": "Tasa de paro de la población. Mujeres. Asturias, Principado de. Total.",
+        "territory": "Asturias, Principado de",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667851",
+        "name": "Tasa de paro de la población. Ambos sexos. Balears, Illes. Total.",
+        "territory": "Balears, Illes",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667989",
+        "name": "Tasa de paro de la población. Hombres. Balears, Illes. Total.",
+        "territory": "Balears, Illes",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667713",
+        "name": "Tasa de paro de la población. Mujeres. Balears, Illes. Total.",
+        "territory": "Balears, Illes",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667858",
+        "name": "Tasa de paro de la población. Ambos sexos. Canarias. Total.",
+        "territory": "Canarias",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667996",
+        "name": "Tasa de paro de la población. Hombres. Canarias. Total.",
+        "territory": "Canarias",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667720",
+        "name": "Tasa de paro de la población. Mujeres. Canarias. Total.",
+        "territory": "Canarias",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667865",
+        "name": "Tasa de paro de la población. Ambos sexos. Cantabria. Total.",
+        "territory": "Cantabria",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668003",
+        "name": "Tasa de paro de la población. Hombres. Cantabria. Total.",
+        "territory": "Cantabria",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667727",
+        "name": "Tasa de paro de la población. Mujeres. Cantabria. Total.",
+        "territory": "Cantabria",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667879",
+        "name": "Tasa de paro de la población. Ambos sexos. Castilla - La Mancha. Total.",
+        "territory": "Castilla - La Mancha",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668017",
+        "name": "Tasa de paro de la población. Hombres. Castilla - La Mancha. Total.",
+        "territory": "Castilla - La Mancha",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667741",
+        "name": "Tasa de paro de la población. Mujeres. Castilla - La Mancha. Total.",
+        "territory": "Castilla - La Mancha",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667872",
+        "name": "Tasa de paro de la población. Ambos sexos. Castilla y León. Total.",
+        "territory": "Castilla y León",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668010",
+        "name": "Tasa de paro de la población. Hombres. Castilla y León. Total.",
+        "territory": "Castilla y León",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667734",
+        "name": "Tasa de paro de la población. Mujeres. Castilla y León. Total.",
+        "territory": "Castilla y León",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667886",
+        "name": "Tasa de paro de la población. Ambos sexos. Cataluña. Total.",
+        "territory": "Cataluña",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668024",
+        "name": "Tasa de paro de la población. Hombres. Cataluña. Total.",
+        "territory": "Cataluña",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667748",
+        "name": "Tasa de paro de la población. Mujeres. Cataluña. Total.",
+        "territory": "Cataluña",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667949",
+        "name": "Tasa de paro de la población. Ambos sexos. Ceuta. Total.",
+        "territory": "Ceuta",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667673",
+        "name": "Tasa de paro de la población. Hombres. Ceuta. Total.",
+        "territory": "Ceuta",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667811",
+        "name": "Tasa de paro de la población. Mujeres. Ceuta. Total.",
+        "territory": "Ceuta",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667893",
+        "name": "Tasa de paro de la población. Ambos sexos. Comunitat Valenciana. Total.",
+        "territory": "Comunitat Valenciana",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668031",
+        "name": "Tasa de paro de la población. Hombres. Comunitat Valenciana. Total.",
+        "territory": "Comunitat Valenciana",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667755",
+        "name": "Tasa de paro de la población. Mujeres. Comunitat Valenciana. Total.",
+        "territory": "Comunitat Valenciana",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667900",
+        "name": "Tasa de paro de la población. Ambos sexos. Extremadura. Total.",
+        "territory": "Extremadura",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668038",
+        "name": "Tasa de paro de la población. Hombres. Extremadura. Total.",
+        "territory": "Extremadura",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667762",
+        "name": "Tasa de paro de la población. Mujeres. Extremadura. Total.",
+        "territory": "Extremadura",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667907",
+        "name": "Tasa de paro de la población. Ambos sexos. Galicia. Total.",
+        "territory": "Galicia",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668045",
+        "name": "Tasa de paro de la población. Hombres. Galicia. Total.",
+        "territory": "Galicia",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667769",
+        "name": "Tasa de paro de la población. Mujeres. Galicia. Total.",
+        "territory": "Galicia",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667914",
+        "name": "Tasa de paro de la población. Ambos sexos. Madrid, Comunidad de. Total.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668052",
+        "name": "Tasa de paro de la población. Hombres. Madrid, Comunidad de. Total.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667776",
+        "name": "Tasa de paro de la población. Mujeres. Madrid, Comunidad de. Total.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667956",
+        "name": "Tasa de paro de la población. Ambos sexos. Melilla. Total.",
+        "territory": "Melilla",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667680",
+        "name": "Tasa de paro de la población. Hombres. Melilla. Total.",
+        "territory": "Melilla",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667818",
+        "name": "Tasa de paro de la población. Mujeres. Melilla. Total.",
+        "territory": "Melilla",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667921",
+        "name": "Tasa de paro de la población. Ambos sexos. Murcia, Región de. Total.",
+        "territory": "Murcia, Región de",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668059",
+        "name": "Tasa de paro de la población. Hombres. Murcia, Región de. Total.",
+        "territory": "Murcia, Región de",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667783",
+        "name": "Tasa de paro de la población. Mujeres. Murcia, Región de. Total.",
+        "territory": "Murcia, Región de",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667928",
+        "name": "Tasa de paro de la población. Ambos sexos. Navarra, Comunidad Foral de. Total.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668066",
+        "name": "Tasa de paro de la población. Hombres. Navarra, Comunidad Foral de. Total.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667790",
+        "name": "Tasa de paro de la población. Mujeres. Navarra, Comunidad Foral de. Total.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667935",
+        "name": "Tasa de paro de la población. Ambos sexos. País Vasco. Total.",
+        "territory": "País Vasco",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA668073",
+        "name": "Tasa de paro de la población. Hombres. País Vasco. Total.",
+        "territory": "País Vasco",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667797",
+        "name": "Tasa de paro de la población. Mujeres. País Vasco. Total.",
+        "territory": "País Vasco",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667942",
+        "name": "Tasa de paro de la población. Ambos sexos. Rioja, La. Total.",
+        "territory": "Rioja, La",
+        "category": "Ambos sexos",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667666",
+        "name": "Tasa de paro de la población. Hombres. Rioja, La. Total.",
+        "territory": "Rioja, La",
+        "category": "Hombres",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "EPA667804",
+        "name": "Tasa de paro de la población. Mujeres. Rioja, La. Total.",
+        "territory": "Rioja, La",
+        "category": "Mujeres",
+        "unit_id": 135,
+        "scale_id": 1
+      }
+    ]
+  },
+  {
+    "id": "ipc",
+    "table": 76125,
+    "theme": "Precios",
+    "question": "¿Cuánto han subido los precios respecto a hace un año?",
+    "indicator": "IPC: variación interanual (base 2025)",
+    "frequency": "mensual",
+    "unit": "%",
+    "note": "Compara cada mes con el mismo mes del año anterior. Un valor positivo menor que el anterior significa que los precios suben más despacio interanualmente, no que hayan bajado. Puede haber datos de avance.",
+    "table_title": "IPC base 2025: índices nacionales, general y grupos ECOICOP ver. 2",
+    "series": [
+      {
+        "code": "IPC290750",
+        "name": "Nacional. Índice general. Variación anual.",
+        "territory": "España",
+        "category": "Índice general",
+        "unit_id": 135,
+        "scale_id": 1
+      },
+      {
+        "code": "IPC290754",
+        "name": "Nacional. Alimentos y bebidas no alcohólicas. Variación anual.",
+        "territory": "España",
+        "category": "Alimentos y bebidas no alcohólicas",
+        "unit_id": 135,
+        "scale_id": 1
+      }
+    ]
+  }
+]

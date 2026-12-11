@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
+  <title>mediaINE · Consola de datos oficiales</title>
+  <link rel="stylesheet" href="./styles.css"><script defer src="./app.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="masthead"><span class="brand-mark">mediaINE<span>.</span></span><span class="masthead-text">Laboratorio de datos<br>Consola independiente</span></header>
+  <p class="eyebrow">01 / España en datos</p>
+  <h1>Estadísticas del INE</h1>
+  <p class="sub">Explora población, empleo y precios con datos oficiales. Elige una consulta, ajusta el ámbito y descarga el resultado con su fuente.</p>
+  <noscript><p>Activa JavaScript para consultar y exportar las series. También puedes visitar <a href="https://www.ine.es/">INEbase</a>.</p></noscript>
+  <main id="contenido" tabindex="-1">
+    <section class="panel choose" aria-labelledby="topics">
+      <div class="panelhead"><h2 id="topics">01 / Elige una consulta</h2><span class="badge">Sin cuenta ni clave</span></div>
+      <label class="sr" for="search">Buscar en el catálogo guiado</label>
+      <input id="search" type="search" placeholder="Buscar por tema, territorio o número de tabla" autocomplete="off">
+      <p class="hint" id="matches" aria-live="polite"></p>
+      <div id="choices" class="choices"></div>
+    </section>
+    <div class="layout">
+      <section class="panel settings" aria-labelledby="filters">
+        <h2 id="filters">02 / Configura la serie</h2>
+        <form id="form">
+          <fieldset id="fields" disabled>
+            <legend id="indicator">Cargando catálogo…</legend>
+            <label for="territory">Territorio</label><select id="territory"></select>
+            <label for="category">Categoría</label><select id="category"></select>
+            <label for="count">Periodo</label>
+            <select id="count"><option value="4"></option><option value="8"></option><option value="12" selected></option><option value="24"></option></select>
+            <p id="unit" class="hint"></p>
+          </fieldset>
+          <div class="actions"><button id="submit" class="primary" type="submit" disabled>Consultar al INE</button><button type="button" id="cancel" hidden>Cancelar</button></div>
+        </form>
+        <details><summary>Cómo interpretar esta serie</summary><p id="method" class="hint"></p></details>
+        <a id="table-link" hidden target="_blank" rel="noopener noreferrer">Abrir tabla oficial ↗</a>
+      </section>
+      <section class="panel d output" aria-labelledby="results">
+        <h2 id="results">03 / Resultado y fuente</h2>
+        <p id="status" role="status" aria-live="polite">Cargando el catálogo…</p>
+        <div id="report" hidden>
+          <div class="headline"><p id="scope"></p><p id="latest"></p></div>
+          <figure id="figure" hidden><div id="plot"></div><figcaption id="caption"></figcaption></figure>
+          <table><caption>Valores publicados por el INE</caption><thead><tr><th scope="col">Periodo</th><th scope="col" class="num">Valor</th><th scope="col">Estado</th></tr></thead><tbody id="rows"></tbody></table>
+          <div id="source" class="source"></div>
+          <div class="actions"><button type="button" id="csv">Descargar CSV ↓</button><button type="button" id="json">Ficha y datos JSON ↓</button></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>mediaINE · Consulta independiente de estadísticas oficiales. Fuente: Instituto Nacional de Estadística.</footer>
+</div>
+</body>
+</html>
