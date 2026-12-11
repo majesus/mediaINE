@@ -16,11 +16,13 @@ ROOT = Path(__file__).resolve().parent
 CATALOG = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 SERIES = {s["code"]: (entry, s) for entry in CATALOG for s in entry["series"]}
 FILES = {"/": ("index.html", "text/html"), "/styles.css": ("styles.css", "text/css"),
-         "/app.js": ("app.js", "text/javascript"), "/chart.js": ("chart.js", "text/javascript"), "/analysis.js": ("analysis.js", "text/javascript")}
+         "/app.js": ("app.js", "text/javascript"), "/chart.js": ("chart.js", "text/javascript"), "/analysis.js": ("analysis.js", "text/javascript"),
+         "/favicon.svg": ("favicon.svg", "image/svg+xml")}
+FONTS = {f"/fonts/{p.name}": p for p in (ROOT / "web" / "fonts").glob("*.woff2")}
 PRESETS = json.loads((ROOT / "presets.json").read_text(encoding="utf-8"))
 LIMITS = ("4", "8", "12", "24")
 API = "https://servicios.ine.es/wstempus/js/es/DATOS_SERIE/"
-CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -92,10 +94,11 @@ def transform(raw, entry, spec, limit, url, extracted_at):
 
 
 def app(environ, start_response):
-    def send(status, mime, body):
-        headers = [("Content-Type", mime + "; charset=utf-8"), ("Content-Length", str(len(body))),
+    def send(status, mime, body, cache="no-store"):
+        ctype = mime if mime.startswith("font/") else mime + "; charset=utf-8"
+        headers = [("Content-Type", ctype), ("Content-Length", str(len(body))),
                    ("Content-Security-Policy", CSP), ("X-Content-Type-Options", "nosniff"),
-                   ("Referrer-Policy", "no-referrer"), ("Cache-Control", "no-store")]
+                   ("Referrer-Policy", "no-referrer"), ("Cache-Control", cache)]
         start_response(status, headers)
         return [body if environ["REQUEST_METHOD"] != "HEAD" else b""]
 
@@ -108,6 +111,8 @@ def app(environ, start_response):
     if path in FILES:
         name, mime = FILES[path]
         return send("200 OK", mime, (ROOT / "web" / name).read_bytes())
+    if path in FONTS:
+        return send("200 OK", "font/woff2", FONTS[path].read_bytes(), "public, max-age=604800")
     if path == "/api/catalog":
         return reply("200 OK", CATALOG)
     if path == "/api/guided":

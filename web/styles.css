@@ -1,3 +1,8 @@
+@font-face{font-family:Inter;font-weight:400;font-style:normal;font-display:swap;src:url(./fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-style:normal;font-display:swap;src:url(./fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-style:normal;font-display:swap;src:url(./fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:800;font-style:normal;font-display:swap;src:url(./fonts/inter-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Bebas Neue";font-weight:400;font-style:normal;font-display:swap;src:url(./fonts/bebas-neue-latin-400-normal.woff2) format("woff2")}
 /* Adaptación de los tokens y patrones visuales de mediaESS. Véase LICENSE. */
 :root{--cream:#F5F0E8;--dark:#1A1A1A;--white:#FAF9F6;--accent:#C8102E;--accent-dark:#8B0B1F;--slate:#3F4A5A;--border:rgba(0,0,0,.14);--rule-block:6px;--rule-sub:2px;--cond:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif}
 *{box-sizing:border-box}
@@ -106,3 +111,30 @@ footer{border-top:2px solid var(--dark);margin-top:22px;padding-top:10px;font-si
 .descriptive table th[scope="row"]{text-transform:none;letter-spacing:normal}
 .descriptive-method{border-top:1px solid var(--border);font-size:13px}
 @media(max-width:420px){.descriptive{padding:9px}}
+
+/* Refinamiento editorial: tipografía y rejilla de mediaESS (Inter + Bebas Neue) */
+:root{--display:"Bebas Neue",Impact,"Arial Narrow",sans-serif}
+body{font-family:Inter,Arial,sans-serif;font-size:14.5px}
+.brand-mark{font:400 36px/.9 var(--display);letter-spacing:.01em;color:var(--accent)}
+.brand-mark span{color:var(--dark)}
+h1{font:400 clamp(46px,8vw,84px)/.95 var(--display);letter-spacing:.01em;margin-top:2px}
+#latest{font:400 clamp(30px,5vw,50px)/1 var(--display);letter-spacing:.01em}
+.sub{font-size:15.5px;color:#2b2b2b}
+.panel{box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.panel h2{font-size:11px}
+th[scope=row]{border-bottom:1px solid var(--border);font-size:inherit;text-transform:none;letter-spacing:normal}
+tbody tr:nth-child(even) td,tbody tr:nth-child(even) th[scope=row]{background:rgba(245,240,232,.55)}
+.status-chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px;border:1px solid var(--dark);white-space:nowrap}
+.status-chip.nd{background:var(--white);border-style:dashed;border-color:var(--accent-dark);color:var(--accent-dark)}
+.delta{display:inline-block;margin:8px 0 0;padding:3px 9px;border:1px solid #fff;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta[hidden]{display:none}
+.cite{margin-top:14px;border:1px solid var(--border);border-left:4px solid var(--accent);background:var(--cream);padding:10px 12px}
+.cite h3{margin:0 0 4px;font-size:11px;letter-spacing:.11em;text-transform:uppercase}
+.cite p{margin:0 0 8px;font-size:13px;overflow-wrap:anywhere;user-select:all}
+.actions button{min-height:40px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;line-height:1.6}
+@media print{
+  .skip,.choose,.settings,.actions,.to-filters,.figure-foot button,#progress,.catalog-external{display:none!important}
+  body{background:#fff}.layout{display:block}.panel{border:0;padding:0}
+  .headline{background:none;color:#000;border:2px solid #000}.delta{border-color:#000}
+}

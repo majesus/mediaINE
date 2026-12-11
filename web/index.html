@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="stylesheet" href="./styles.css?v=5"><script defer src="./chart.js?v=1"></script><script defer src="./analysis.js?v=1"></script><script defer src="./app.js?v=5"></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=6"><script defer src="./chart.js?v=1"></script><script defer src="./analysis.js?v=1"></script><script defer src="./app.js?v=6"></script>
 </head>
 <body>
 <div class="wrap">
@@ -65,7 +65,7 @@
           <progress aria-label="Consulta en curso"></progress>
         </div>
         <div id="report" hidden>
-          <div class="headline"><p id="mode" class="data-mode"></p><p id="scope"></p><p id="latest"></p></div>
+          <div class="headline"><p id="mode" class="data-mode"></p><p id="scope"></p><p id="latest"></p><p id="delta" class="delta" hidden></p></div>
           <figure id="figure" hidden>
             <div id="plot"></div>
             <div class="figure-foot"><figcaption id="caption"></figcaption><button id="svg-download" type="button">Descargar gráfico SVG ↓</button></div>
@@ -86,12 +86,13 @@
           </section>
           <table><caption>Valores publicados por el INE</caption><thead id="table-head"></thead><tbody id="rows"></tbody></table>
           <div id="source" class="source"></div>
+          <div class="cite"><h3>Cita sugerida</h3><p id="cite-text"></p><button type="button" id="copy-cite">Copiar cita</button></div>
           <div class="actions"><button type="button" id="csv">Descargar CSV ↓</button><button type="button" id="json">Ficha y datos JSON ↓</button></div>
         </div>
       </section>
     </div>
   </main>
-  <footer>mediaINE · Consulta independiente de estadísticas oficiales. Fuente: Instituto Nacional de Estadística.</footer>
+  <footer><span>mediaINE · Consulta independiente de estadísticas oficiales</span><span>Fuente: Instituto Nacional de Estadística · No patrocinada por el INE</span></footer>
 </div>
 </body>
 </html>

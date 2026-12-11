@@ -292,7 +292,7 @@ function describeChanges(data) {
     if (general?.current) {
       const v=general.current.value;
       sentences.push("El índice general "+(v===0?"es igual al de hace un año.":v>0?
-        "sigue por encima del de hace un año.":"está por debajo del de hace un año."));
+        "está por encima del de hace un año.":"está por debajo del de hace un año."));
     }
     if (rows.length>1 && rows.every(r=>r.current)) {
       const max=Math.max(...rows.map(r=>r.current.value)), top=rows.filter(r=>r.current.value===max);
@@ -328,6 +328,21 @@ function describeChanges(data) {
   $("descriptive-formula").textContent=data.method;
   $("descriptive-source").href=tableURL(data.table);
 }
+function headlineDelta(items) {
+  const node=$("delta"), data=result.analysis, row=data?.rows[0];
+  const ok=items.length===1 && row && row.change!==null && data.kind!=="ipc";
+  node.hidden=!ok;
+  if (!ok) return;
+  const rel=row.relative==null?"":" ("+signed(row.relative)+" %)";
+  node.textContent=(data.kind==="poblacion"?signed(row.change)+" personas":signed(row.change)+" pp")+rel+" respecto a "+data.reference_period;
+}
+function citation(items,mode) {
+  const first=items[0], days=[...new Set(items.map(v=>v.extracted_at.slice(0,10)))].sort();
+  const names=items.length>1?items.map(v=>v.category).join(", ")+" · ":first.category+" · ";
+  $("cite-text").textContent="Instituto Nacional de Estadística (INE), «"+first.indicator+"», "+names+first.territory+
+    ", tabla "+first.table+" ("+first.table_url+"). "+(mode==="directo"?"Consultado":"Copia extraída")+" el "+days.join(" / ")+
+    " (UTC). Elaboración: mediaINE.";
+}
 function render(datasets, mode, count, message="") {
   const timeline=timelineFor(datasets,count);
   const orders = new Set(timeline.map(p=>p.order));
@@ -352,7 +367,10 @@ function render(datasets, mode, count, message="") {
     const p=periodMaps[i].get(order);
     const tr=document.createElement("tr"), th=el("th",period), val=el("td",p?.value==null?"—":fmt.format(p.value));
     th.scope="row"; val.className="num";
-    tr.append(th,...(multi?[el("td",v.category)]:[]),val,el("td",p?.status||"Sin observación"));
+    const st=el("td",""), label=p?.status||"Sin observación";
+    if(p?.status_code!==undefined && p.status_code!==1) { const c=el("span",(p.value==null?"":"○ ")+label); c.className="status-chip nd"; st.append(c); }
+    else st.textContent=label;
+    tr.append(th,...(multi?[el("td",v.category)]:[]),val,st);
     return tr;
   })));
   $("csv").disabled = !timeline.length;
@@ -369,6 +387,8 @@ function render(datasets, mode, count, message="") {
   $("report").hidden = false;
   chart();
   describeChanges(result.analysis);
+  headlineDelta(items);
+  citation(items,mode);
   const summary=timeline.length?timeline.length+" de "+count+" periodos · "+items.length+(multi?" series.":" serie."):"No hay observaciones en la respuesta.";
   status(message ? message+" "+summary : summary);
 }
@@ -482,6 +502,12 @@ $("csv").addEventListener("click", () => {
   const headers = ["periodo","valor","estado","codigo_estado_ine","unidad","indicador","territorio","categoria","periodicidad","tabla_ine","serie_ine","url_tabla","url_consulta","extraccion_utc","modo_consulta"];
   const lines = [headers, ...result.items.flatMap(v=>v.points.map(p => [p.period, p.value === null ? "" : String(p.value).replace(".", ","), p.status, p.status_code, v.unit, v.indicator, v.territory, v.category, v.frequency, v.table, v.series, v.table_url, v.api_url, v.extracted_at, v.source_mode]))];
   download("csv", "text/csv;charset=utf-8", "\uFEFF" + lines.map(line => line.map(x => '"' + String(x ?? "").replaceAll('"','""') + '"').join(";")).join("\r\n") + "\r\n");
+});
+$("copy-cite").addEventListener("click",async()=>{
+  const b=$("copy-cite");
+  try { await navigator.clipboard.writeText($("cite-text").textContent); b.textContent="Cita copiada ✓"; }
+  catch { const r=document.createRange(); r.selectNodeContents($("cite-text")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent="Selecciona y copia (Ctrl+C)"; }
+  setTimeout(()=>{b.textContent="Copiar cita";},2500);
 });
 $("json").addEventListener("click", () => {
   if(!result) return;

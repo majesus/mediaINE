@@ -85,7 +85,7 @@ const editorialChart = (() => {
     }
     legendY+=14*(rowLines-1);
     const height=legendY+80;
-    const g=xml("svg",{viewBox:`0 0 ${width} ${height}`,width,height,role:interactive?"group":"img","aria-labelledby":"plot-title plot-desc","font-family":"Arial, sans-serif",fill:"#1A1A1A"});
+    const g=xml("svg",{viewBox:`0 0 ${width} ${height}`,width,height,role:interactive?"group":"img","aria-labelledby":"plot-title plot-desc","font-family":"Inter, Arial, sans-serif",fill:"#1A1A1A"});
     g.append(xml("title",{id:"plot-title"},data[0].indicator),
       xml("desc",{id:"plot-desc"},"Datos publicados por el INE. Las curvas son guías visuales entre observaciones. Los valores exactos figuran también en la tabla."),
       xml("rect",{width,height,fill:"#FAF9F6"}),
