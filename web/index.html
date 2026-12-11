@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="stylesheet" href="./styles.css?v=3"><script defer src="./chart.js?v=1"></script><script defer src="./app.js?v=3"></script>
+  <link rel="stylesheet" href="./styles.css?v=4"><script defer src="./chart.js?v=1"></script><script defer src="./app.js?v=4"></script>
 </head>
 <body>
 <div class="wrap">
@@ -17,13 +17,19 @@
   <main id="contenido" tabindex="-1">
     <section class="panel choose" aria-labelledby="topics">
       <div class="panelhead"><h2 id="topics">01 / Elige una consulta</h2><span class="badge">Sin cuenta ni clave</span></div>
-      <p class="hint" id="guide-help">Pulsa una tarjeta para ver sus datos de partida. Cambia los filtros para consultar el INE sin pulsar ningún botón.</p>
-      <label for="search" class="search-label">Filtrar tarjetas de mediaINE</label>
-      <div class="catalog-search">
-        <input id="search" type="search" placeholder="Ej.: España, Andalucía, tasa de paro" autocomplete="off">
-        <a href="https://www.ine.es/dyngs/INEbase/es/index.htm?padre=0" target="_blank" rel="noopener noreferrer">Buscar otras tablas en INEbase</a>
+      <label for="search" class="search-label">Buscar en el catálogo de mediaINE</label>
+      <p class="hint" id="guide-help">Escribe un tema o territorio para ver sugerencias entre las <span id="available-count">series</span> de esta aplicación.</p>
+      <div id="catalog-picker">
+        <div class="catalog-search">
+          <input id="search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="catalog-options" aria-describedby="guide-help" placeholder="Ej.: paro Andalucía, población Murcia, IPC transporte" autocomplete="off" disabled>
+          <button type="button" id="browse-catalog" aria-expanded="false" aria-controls="catalog-options" disabled>Ver catálogo</button>
+        </div>
+        <p class="hint catalog-matches" id="matches" role="status" hidden></p>
+        <div id="catalog-options" role="listbox" aria-label="Consultas disponibles" hidden></div>
       </div>
-      <p class="hint" id="matches" aria-live="polite"></p>
+      <p class="hint catalog-external">¿No está lo que buscas? <a href="https://www.ine.es/dyngs/INEbase/es/index.htm?padre=0" target="_blank" rel="noopener noreferrer">Busca otras tablas en INEbase ↗</a></p>
+      <h3 class="example-label">Ejemplos para empezar</h3>
+      <p class="hint example-help">Estas tarjetas son ejemplos, no el catálogo completo. Abre una y personalízala en «02 / Configura la consulta»: cambia el periodo, el territorio o las opciones de comparación que admita la serie.</p>
       <div id="choices" class="choices"></div>
     </section>
     <div class="layout">
