@@ -1,6 +1,8 @@
 "use strict";
 const editorialChart = (() => {
   const NS = "http://www.w3.org/2000/svg";
+  const T = n => typeof labels !== "undefined" ? labels.territory(n) : n;
+  const P = (p, f) => typeof labels !== "undefined" ? labels.period(p, f) : p;
   const colors = ["#9F1031", "#005C69", "#232323", "#5B4687"];
   const dashes = ["", "8 4", "2 4", "9 3 2 3"];
   const axisFormat = new Intl.NumberFormat("es-ES", {notation:"compact",maximumFractionDigits:2});
@@ -99,7 +101,7 @@ const editorialChart = (() => {
       row+=(row?" ":"")+word;
     }
     heading.append(xml("tspan",{x:16,dy:heading.childNodes.length?19:0},row));
-    g.append(heading,xml("text",{x:left,y:top-9,fill:"#4A5159","font-size":11},data[0].territory + " · " + data[0].unit));
+    g.append(heading,xml("text",{x:left,y:top-9,fill:"#4A5159","font-size":11},T(data[0].territory) + " · " + data[0].unit));
     for (let i=0;i<=Math.round((max-min)/step);i++) {
       const v=+(min+i*step).toPrecision(12);
       g.append(xml("line",{x1:left,x2:right,y1:y(v),y2:y(v),stroke:v===0?"#6B6966":"#D7D1C9","stroke-width":v===0?1.5:1}),
@@ -108,7 +110,7 @@ const editorialChart = (() => {
     const count=Math.min(timeline.length,compact?3:6);
     for (let i=0;i<count;i++) {
       const p=timeline[count===1?0:Math.round(i*(timeline.length-1)/(count-1))];
-      g.append(xml("text",{x:x(p.order),y:bottom+23,"text-anchor":i===0&&count>1?"start":i===count-1&&count>1?"end":"middle","font-size":11,fill:"#4A5159"},p.period));
+      g.append(xml("text",{x:x(p.order),y:bottom+23,"text-anchor":i===0&&count>1?"start":i===count-1&&count>1?"end":"middle","font-size":11,fill:"#4A5159"},P(p.period,data[0].frequency)));
     }
     const lineStyle = i => ({stroke:colors[i],"stroke-width":2.5,"stroke-dasharray":dashes[i]||"none","stroke-linecap":"round",fill:"none"});
     for (const {s,style:i} of legends) {
@@ -145,7 +147,7 @@ const editorialChart = (() => {
       guide.setAttribute("x1",px); guide.setAttribute("x2",px); guide.setAttribute("visibility","visible");
       tips.setAttribute("transform",`translate(${tx} ${ty})`); tips.setAttribute("visibility","visible");
       tips.replaceChildren(xml("rect",{width:tw,height:h,rx:3,fill:"#1A1A1A"}),
-        xml("text",{x:12,y:23,"font-size":13,"font-weight":800,fill:"#fff"},p.period));
+        xml("text",{x:12,y:23,"font-size":13,"font-weight":800,fill:"#fff"},P(p.period,data[0].frequency)));
       let base=44;
       data.forEach((s,j)=>{
         const point=byPeriod[j].get(p.order), style=legends[j].style, lines=wrappedLabels[j];
@@ -159,7 +161,7 @@ const editorialChart = (() => {
       const center=x(p.order);
       const low=i===0?left-5:(x(timeline[i-1].order)+center)/2;
       const high=i===timeline.length-1?right+5:(x(timeline[i+1].order)+center)/2;
-      const label=[p.period,...data.map((s,j)=>{
+      const label=[P(p.period,data[0].frequency),...data.map((s,j)=>{
         const v=byPeriod[j].get(p.order);
         return s.category+": "+(v?.value==null?v?.status||"Sin observación":format(v.value,s.unit)+" · "+v.status);
       })].join(". ");

@@ -25,8 +25,10 @@ Alcance: `server.py`, `catalog.json`, `presets.json`, `snapshots.json`, `web/*`,
 - Bloque «Cita sugerida» con botón de copia: fuente, tabla, fecha de extracción y elaboración.
 - Filas alternas, pie con aviso de independencia respecto al INE y hoja de estilos de impresión.
 
-## Pendiente (no corregido)
+## Segunda ronda
+- Etiquetas de territorio habituales en la interfaz («La Rioja», «Illes Balears», «Comunidad de Madrid»…); el CSV y el JSON conservan el nombre oficial del INE.
+- Periodos legibles en tablas, gráfico y análisis («4.º trim. 2026», «nov. 2026»); los datos exportados conservan el código oficial.
+- Mensaje específico cuando solo el índice general del IPC tiene dato de avance para el último mes.
+
+## Pendiente
 1. Contrastar en directo, con red hacia el INE, una muestra de series (valor, unidad, estado) frente a la tabla oficial.
-2. Nombres de territorio con formato INE («Rioja, La», «Balears, Illes»): conviene mostrar etiquetas habituales sin alterar la identidad usada para validar.
-3. Cuando una serie del IPC tiene dato de avance y las demás no, la comparación del último mes queda incompleta (comportamiento deliberado); convendría explicarlo con un mensaje específico.
-4. Periodos como «2026-T4»: valorar «4.º trimestre de 2026» en la interfaz.
