@@ -12,13 +12,56 @@ Consola independiente para explorar estadísticas oficiales de España. La consu
 
 El buscador filtra estas tres consultas y sus 65 series verificadas por código, no todo INEbase. Elige territorio, categoría y hasta 24 periodos publicados. No se inventan periodos, no se reagrupan datos, no se interpolan huecos y no se realizan contrastes de hipótesis. Las tablas de detalle, el gráfico y las exportaciones utilizan el mismo resultado. El CSV usa UTF-8 con BOM, punto y coma y coma decimal; el JSON conserva los números y la ficha de procedencia. Un cero publicado es distinto de un dato ausente. La consulta consigna los datos actuales disponibles en origen, no una copia histórica, y conserva la fecha de extracción UTC y el enlace reproducible.
 
-## Abrir la aplicación
+## Usar mediaINE en Windows
 
-**Usuarios:** una vez alojada, basta abrir la URL de mediaINE. No necesita cuenta, terminal ni instalación para consultar. El repositorio es privado y **no hay una URL publicada**.
+1. Instala [Python 3.11 o posterior](https://www.python.org/downloads/windows/) si todavía no lo tienes.
+2. En esta página de GitHub, pulsa **Code → Download ZIP** y **descomprime todo el ZIP**. Como el repositorio es privado, para descargarlo necesitas acceso a GitHub.
+3. En la carpeta descomprimida, haz doble clic en **`Iniciar-mediaINE.bat`**. Se abrirá el navegador con la consola. Si no se abre, copia la dirección que aparece en la ventana (normalmente [http://127.0.0.1:8000](http://127.0.0.1:8000)).
+4. Deja abierta esa ventana mientras usas mediaINE. Para terminar, ciérrala o pulsa **Ctrl+C**.
 
-**Equipo técnico:** con Python 3.11 o posterior, ejecuta `python server.py` en la raíz y abre `http://127.0.0.1:8000`. No requiere instalar paquetes. No abras directamente `web/index.html`: el navegador necesita la ruta de mismo origen `/api`. Las respuestas de la API oficial que se comprobaron no concedían acceso desde un origen web externo; el servidor únicamente consulta [DATOS_SERIE](https://www.ine.es/dyngs/DAB/es/index.htm?cid=1100) para las series y ventanas permitidas. No admite URLs arbitrarias, no guarda claves ni usa servicios de terceros.
+**No necesitas terminal, Docker, cuenta del INE ni clave para consultar.** Sí necesitas conexión a Internet para descargar los datos vigentes del INE. La dirección local solo funciona en el ordenador que ejecuta la aplicación; no la abras desde el móvil esperando ver la misma sesión.
 
-Para alojar el prototipo en un entorno privado, hay un contenedor. Ejemplo: `docker build -t mediaine .` y `docker run --rm -p 127.0.0.1:8000:8000 mediaine`. El servidor incluido está pensado para desarrollo/pruebas. Para el servicio estable, ejecuta `server:app` con un servidor WSGI de producción detrás del proxy HTTPS del equipo (y el control de acceso del alojamiento si sigue siendo privado). GitHub Pages por sí solo no ejecuta la API. Si se aloja en un subdirectorio, el proxy debe enviar a WSGI las rutas con ese prefijo ya retirado.
+**Mac, Linux o arranque manual:** en la carpeta del proyecto, ejecuta `python3 iniciar_local.py` (en Windows, `py -3 iniciar_local.py`). Si el puerto 8000 está ocupado, el arranque local elige otro libre y muestra la dirección correcta. Abrir `web/index.html` con doble clic no basta: falta el proceso que consulta al INE.
+
+## Alojar mediaINE para abrirlo desde el móvil
+
+La aplicación no está publicada. Una vez alojada, quien tenga acceso solo necesita abrir su URL en el navegador; no tiene que instalar Python. El código puede seguir en un repositorio privado. **La privacidad de la web depende del control de acceso del alojamiento**, no del repositorio.
+
+| Si dispones de… | Cómo usarlo |
+| --- | --- |
+| **Nginx y un proceso Python** | Nginx atiende HTTPS y reenvía las peticiones a la aplicación. Nginx no ejecuta Python. |
+| **Docker** | El contenedor incluido permite verificar la aplicación localmente y preparar el alojamiento. Para un servicio estable, usa un servidor WSGI de producción. |
+| **Solo PHP** | Esta versión no puede ejecutarse tal cual: necesita un proceso Python o un contenedor. |
+| **Solo GitHub Pages** | Puede servir HTML, CSS y JavaScript, pero no la API Python. Una versión adaptada a datos descargados periódicamente con Actions sería viable sin consultas en directo; no está incluida. |
+
+<details>
+<summary>Configuración para el equipo técnico</summary>
+
+**Nginx + Python (Linux):** ejecuta `server:app` con un servidor WSGI de producción. Por ejemplo, con [Gunicorn](https://docs.gunicorn.org/en/stable/run.html) ya instalado, desde la raíz del proyecto:
+
+```bash
+gunicorn --bind 127.0.0.1:8000 server:app
+```
+
+Mantenlo como servicio del sistema y configura Nginx en el bloque HTTPS del dominio. Si mediaINE va bajo `/mediaINE/`, el [`proxy_pass` de Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) con barra final retira ese prefijo antes de enviar la petición:
+
+```nginx
+location = /mediaINE {
+    return 308 /mediaINE/;
+}
+location /mediaINE/ {
+    proxy_set_header Host $host;
+    proxy_pass http://127.0.0.1:8000/;
+}
+```
+
+Para servir en la raíz de un dominio propio, usa `location /`. Configura autenticación en el proxy o en el alojamiento si la web debe seguir siendo privada. El acceso a INE solo exige salida HTTPS a `servicios.ine.es`.
+
+**Prueba con Docker:** `docker build -t mediaine .`, después `docker run --rm -p 127.0.0.1:8000:8000 mediaine`. Abre [http://127.0.0.1:8000](http://127.0.0.1:8000). El contenedor de este repositorio usa el servidor de desarrollo; para producción, ejecuta `server:app` con WSGI de producción y HTTPS.
+
+**Por qué hay un servidor:** en las pruebas, el INE atendió la consulta pública, pero no devolvió el permiso de origen cruzado que el navegador necesita para leerla desde otro dominio (CORS). La interfaz de mediaINE consulta su propia ruta `api/`; el servidor solo pide [series oficiales](https://www.ine.es/dyngs/DAB/es/index.htm?cid=1100) que figuran en el catálogo, con límites definidos. No admite URLs arbitrarias, no guarda claves ni usa servicios de terceros.
+
+</details>
 
 ## Protocolo para ampliar el catálogo
 
