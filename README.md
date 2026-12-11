@@ -18,6 +18,16 @@ Una tarjeta abre al instante una copia fechada de la serie oficial. Al elegir un
 
 **Comparar y agrupar.** En Sexo o Grupo del IPC, marca las opciones que quieras superponer (hasta cuatro líneas). Cada línea corresponde a una serie independiente del INE, con la misma unidad, periodicidad y territorio. Si marcas solo Hombres y Mujeres, el selector **Mostrar** permite pasar de dos líneas al total oficial. En la EPA, el INE divide el total de personas paradas entre el total de personas activas: no es la media simple de las dos tasas ([definición del INE](https://www.ine.es/DEFIne/es/concepto.htm?c=4460)). En población se usa el total publicado. No se fabrican agregados de territorios o de grupos del IPC; el índice general del IPC existe como serie oficial independiente.
 
+**Cambios y brechas.** Bajo el gráfico, esta sección compara los valores publicados para el último periodo de la consulta con una referencia exacta; no retrocede a otro periodo si falta la observación.
+
+| Indicador | Referencia y cálculo |
+|---|---|
+| Población residente | Mismo trimestre del año anterior. Diferencia en personas y cambio porcentual respecto a la población inicial, si es mayor que cero. Con la ventana de cuatro trimestres aún no se ve el trimestre de referencia. |
+| Tasa de paro | Año anterior. Diferencia en puntos porcentuales. Al superponer hombres y mujeres se muestra también la brecha mujeres menos hombres en el mismo territorio y su cambio si está disponible en ambos años. |
+| IPC | Mes anterior. Diferencia en puntos entre dos tasas interanuales, no variación mensual ni inflación acumulada. Entre las series seleccionadas se identifica la mayor tasa del último mes, cuando todas tienen dato. |
+
+No hay imputación, contraste de significación ni interpretación causal. La app marca si utiliza algún dato que no consta como definitivo. La ficha JSON conserva los periodos, los valores, los estados y las fórmulas del análisis; CSV y SVG se mantienen como salidas de las series originales.
+
 **Publicar un gráfico.** Pasa el puntero por un periodo, tócalo o entra con Tab y usa las flechas para consultar valores exactos y su estado. Los puntos son observaciones publicadas; los tramos son splines de Hermite que preservan la forma, sin crear picos entre observaciones ni unir huecos. No se calculan nuevos datos en los tramos. El gráfico identifica los ejes que no parten de cero. **Descargar gráfico SVG** genera una figura vectorial con leyenda y fuente; CSV y JSON conservan la procedencia de cada serie. Si falla una serie, el gráfico solo recurre a la copia local si están disponibles todas las series seleccionadas; no mezcla resultados en directo y copias.
 
 
@@ -80,7 +90,7 @@ Para servir en la raíz de un dominio propio, usa `location /`. Configura autent
 2. Cruza el código de la serie en `DATOS_TABLA/<tabla>` con `DATOS_SERIE/<código>`. Introduce nombre literal, código de unidad y escala en `catalog.json`; solo añade cruces observados.
 3. Comprueba periodos, marcadores de secreto/ausencia y que la vista no convierta tasas en recuentos. El servidor rechaza cambios de nombre, unidad, escala o duplicados; investiga antes de actualizar la ficha.
 4. Actualiza `presets.json` si procede y ejecuta `python refresh_snapshots.py` para regenerar las vistas iniciales. Se validan todas las series antes de sustituir la copia. Revisa las fechas de extracción y las notas de cada página de origen antes de incorporar la nueva versión al repositorio.
-5. Prueba las tres rutas (tabla, gráfico y exportación) con valores recién obtenidos, y separa incidencias de la fuente de incidencias del código. Ejecuta `python -m unittest discover -s tests -v` y `node --check web/app.js`, `node --check web/chart.js` y `node tests/test_chart.cjs`; conserva observaciones de contraste con fecha, serie y enlace.
+5. Prueba las tres rutas (tabla, gráfico y exportación) con valores recién obtenidos, y separa incidencias de la fuente de incidencias del código. Ejecuta `python -m unittest discover -s tests -v` y `node --check web/app.js`, `node --check web/chart.js` y `node tests/test_chart.cjs` y `node tests/test_analysis.cjs`; conserva observaciones de contraste con fecha, serie y enlace.
 
 ## Asistentes opcionales
 
