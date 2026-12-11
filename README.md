@@ -6,11 +6,17 @@ Consola independiente para explorar estadísticas oficiales de España. La consu
 
 | Consulta | Territorio | Periodicidad | Tabla |
 | --- | --- | --- | --- |
-| Población residente al inicio del trimestre, total y por sexo | España | Trimestral, personas | [ECP 59238](https://www.ine.es/jaxiT3/Tabla.htm?t=59238) |
+| Población residente al inicio del trimestre, total y por sexo | España, 17 comunidades autónomas, Ceuta y Melilla | Trimestral, personas | [ECP 59238](https://www.ine.es/jaxiT3/Tabla.htm?t=59238) |
 | Tasa de paro, para todas las edades y por sexo | España, 17 comunidades autónomas, Ceuta y Melilla | Media anual, % de población activa | [EPA 72988](https://www.ine.es/jaxiT3/Tabla.htm?t=72988) |
-| IPC, variación respecto al mismo mes del año anterior, índice general y grupo de alimentos y bebidas no alcohólicas | España | Mensual, % | [IPC 76125](https://www.ine.es/jaxiT3/Tabla.htm?t=76125) |
+| IPC, variación respecto al mismo mes del año anterior, índice general y los 13 grupos ECOICOP | España | Mensual, % | [IPC 76125](https://www.ine.es/jaxiT3/Tabla.htm?t=76125) |
 
-El buscador filtra estas tres consultas y sus 65 series verificadas por código, no todo INEbase. Elige territorio, categoría y hasta 24 periodos publicados. No se inventan periodos, no se reagrupan datos, no se interpolan huecos y no se realizan contrastes de hipótesis. Las tablas de detalle, el gráfico y las exportaciones utilizan el mismo resultado. El CSV usa UTF-8 con BOM, punto y coma y coma decimal; el JSON conserva los números y la ficha de procedencia. Un cero publicado es distinto de un dato ausente. La consulta consigna los datos actuales disponibles en origen, no una copia histórica, y conserva la fecha de extracción UTC y el enlace reproducible.
+**01 · Elige una consulta** ofrece nueve tarjetas (tres por tema) de las tres tablas anteriores. «Filtrar tarjetas de mediaINE» busca entre esas nueve vistas, no en toda la base del INE: «España» muestra las vistas nacionales y «tasa de paro», las de la EPA. Para localizar otras tablas, usa el enlace aparte a INEbase.
+
+Una tarjeta abre al instante una copia fechada de la serie oficial. Puedes ver y descargar esa copia sin conexión al INE mientras el servidor de mediaINE esté abierto. Cambiar **territorio**, **categoría** o **periodo** solicita automáticamente la serie al INE; **Actualizar en el INE** repite la petición con los filtros actuales. Si el INE no responde y existe una copia de la misma serie, se muestra como copia local con su fecha de extracción. Nunca se muestra una copia de otra serie.
+
+**Filtros disponibles:** 20 territorios × 3 categorías de sexo en población y paro; índice general y 13 grupos en IPC nacional. Los desplegables no mezclan unidades ni periodicidades: el IPC sigue siendo interanual, la EPA sigue siendo media anual y la población sigue siendo trimestral. Las opciones están respaldadas por códigos de serie oficiales; pueden faltar observaciones en determinados periodos.
+
+Las tablas, el gráfico y las exportaciones utilizan el mismo resultado. El CSV usa UTF-8 con BOM, punto y coma y coma decimal; el JSON conserva los números y la ficha de procedencia. Ambos identifican si se usó una copia o una consulta en directo. Se muestran hasta 24 periodos publicados; no se inventan periodos ni valores, no se reagrupan datos y no se interpolan huecos. Un cero publicado es distinto de un dato ausente.
 
 ## Usar mediaINE en Windows
 
@@ -19,7 +25,7 @@ El buscador filtra estas tres consultas y sus 65 series verificadas por código,
 3. En la carpeta descomprimida, haz doble clic en **`Iniciar-mediaINE.bat`**. Se abrirá el navegador con la consola. Si no se abre, copia la dirección que aparece en la ventana (normalmente [http://127.0.0.1:8000](http://127.0.0.1:8000)).
 4. Deja abierta esa ventana mientras usas mediaINE. Para terminar, ciérrala o pulsa **Ctrl+C**.
 
-**No necesitas terminal, Docker, cuenta del INE ni clave para consultar.** Sí necesitas conexión a Internet para descargar los datos vigentes del INE. La dirección local solo funciona en el ordenador que ejecuta la aplicación; no la abras desde el móvil esperando ver la misma sesión.
+**No necesitas terminal, Docker, cuenta del INE ni clave para consultar.** Necesitas conexión a Internet para actualizar o cambiar la consulta en directo; no para ver las copias iniciales. La dirección local solo funciona en el ordenador que ejecuta la aplicación; no la abras desde el móvil esperando ver la misma sesión.
 
 **Mac, Linux o arranque manual:** en la carpeta del proyecto, ejecuta `python3 iniciar_local.py` (en Windows, `py -3 iniciar_local.py`). Si el puerto 8000 está ocupado, el arranque local elige otro libre y muestra la dirección correcta. Abrir `web/index.html` con doble clic no basta: falta el proceso que consulta al INE.
 
@@ -68,10 +74,11 @@ Para servir en la raíz de un dominio propio, usa `location /`. Configura autent
 1. Confirma la tabla vigente, operación, universo, referencia geográfica, periodo, unidad y posibles notas de revisión en INEbase.
 2. Cruza el código de la serie en `DATOS_TABLA/<tabla>` con `DATOS_SERIE/<código>`. Introduce nombre literal, código de unidad y escala en `catalog.json`; solo añade cruces observados.
 3. Comprueba periodos, marcadores de secreto/ausencia y que la vista no convierta tasas en recuentos. El servidor rechaza cambios de nombre, unidad, escala o duplicados; investiga antes de actualizar la ficha.
-4. Prueba las tres rutas (tabla, gráfico y exportación) con valores recién obtenidos, y separa incidencias de la fuente de incidencias del código. Ejecuta `python -m unittest discover -s tests -v` y `node --check web/app.js`; conserva observaciones de contraste con fecha, serie y enlace.
+4. Actualiza `presets.json` si procede y ejecuta `python refresh_snapshots.py` para regenerar las vistas iniciales. Se validan todas las series antes de sustituir la copia. Revisa las fechas de extracción y las notas de cada página de origen antes de incorporar la nueva versión al repositorio.
+5. Prueba las tres rutas (tabla, gráfico y exportación) con valores recién obtenidos, y separa incidencias de la fuente de incidencias del código. Ejecuta `python -m unittest discover -s tests -v` y `node --check web/app.js`; conserva observaciones de contraste con fecha, serie y enlace.
 
 ## Asistentes opcionales
 
 No se incluyen Ollama, un modelo de pago ni el MCP oficial en esta primera versión. La aplicación consulta la API pública directamente desde su propio servidor. Un asistente futuro podría proponer filtros sin calcular los datos. Si se incorpora una clave aportada por la persona usuaria, se mantendrá solo en memoria de su pestaña y solo se enviará directamente a un proveedor que permita ese acceso web. Nunca llegará al servidor de mediaINE.
 
-El código reutiliza patrones de estilo de [mediaESS](https://github.com/majesus/mediaESS) bajo MIT. Los datos se consultan en el INE; no se redistribuye una copia de sus series en este repositorio.
+El código reutiliza patrones de estilo de [mediaESS](https://github.com/majesus/mediaESS) bajo MIT. Fuente: Instituto Nacional de Estadística (INE). La aplicación es independiente y no está patrocinada por el INE. Las nueve copias parciales conservan fecha de extracción, identidad, valores y estado publicados, y enlazan a la tabla y la API de origen. Se reutilizan según el [aviso legal del INE](https://www.ine.es/aviso_legal/).

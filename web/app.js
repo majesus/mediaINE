@@ -4,15 +4,27 @@ const fmt = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 3 });
 const dateFmt = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Madrid" });
 const tableURL = id => "https://www.ine.es/jaxiT3/Tabla.htm?t=" + id;
 const unitString = (value, unit) => fmt.format(value) + (unit === "%" ? " %" : " personas");
-let catalog = [], selected, active = null, result = null;
+let catalog = [], cards = [], snapshots = {}, selected, active = null, result = null;
+let pending = null, clock = null;
 const scope = v => [v.indicator, v.territory, v.category, v.frequency, v.unit].join(" · ");
 
 function status(text) { $("status").textContent = text; }
 function progress(busy) {
-  $("submit").disabled = busy || !selected;
+  $("submit").disabled = busy || !series();
   $("cancel").hidden = !busy;
+  $("progress").hidden = !busy;
+  if (clock !== null) clearInterval(clock);
+  clock = null;
+  if (busy) {
+    const start = performance.now();
+    const update = () => { $("elapsed").textContent = Math.floor((performance.now() - start) / 1000) + " s"; };
+    update();
+    clock = setInterval(update, 1000);
+  }
 }
 function resetResult(message) {
+  if (pending !== null) clearTimeout(pending);
+  pending = null;
   if (active) active.abort();
   active = null;
   result = null;
@@ -26,45 +38,75 @@ function resetResult(message) {
 function options(control, choices) {
   control.replaceChildren(...choices.map(x => new Option(x, x)));
 }
-function categories() {
-  options($("category"), selected.series.filter(x => x.territory === $("territory").value).map(x => x.category));
+function categories(preferred) {
+  const values = selected.series.filter(x => x.territory === $("territory").value).map(x => x.category);
+  options($("category"), values);
+  if (values.includes(preferred)) $("category").value = preferred;
 }
-function choose(entry) {
-  selected = entry;
-  resetResult("Comprueba los filtros y pulsa «Consultar al INE».");
+function series() {
+  return selected?.series.find(s => s.territory === $("territory").value && s.category === $("category").value);
+}
+function syncCards() {
+  const code = series()?.code;
+  for (const button of $("choices").children) button.setAttribute("aria-pressed", String(button.dataset.code === code));
+}
+function choose(card) {
+  selected = card.entry;
+  resetResult("");
   $("indicator").textContent = selected.indicator;
   $("method").textContent = selected.note;
   $("unit").textContent = "Unidad: " + selected.unit + ". Periodicidad: " + selected.frequency + ".";
   $("table-link").href = tableURL(selected.table);
   $("table-link").hidden = false;
-  options($("territory"), [...new Set(selected.series.map(x => x.territory))]);
-  categories();
+  const territories = [...new Set(selected.series.map(x => x.territory))];
+  options($("territory"), territories);
+  $("territory").disabled = territories.length === 1;
+  $("category-label").textContent = selected.id === "ipc" ? "Grupo del IPC" : "Sexo";
+  $("filter-note").textContent = selected.id === "ipc"
+    ? "IPC nacional: variación interanual por grupo."
+    : "Solo se ofrecen cruces de territorio y sexo publicados por el INE.";
+  $("territory").value = card.spec.territory;
+  categories(card.spec.category);
+  $("count").value = "12";
   for (const o of $("count").options) {
     const period = { mensual: "meses publicados", trimestral: "trimestres publicados", anual: "años publicados" };
     o.text = "Últimos " + o.value + " " + period[selected.frequency];
   }
   $("fields").disabled = false;
-  for (const button of $("choices").children) button.setAttribute("aria-pressed", String(button.dataset.id === entry.id));
+  $("submit").disabled = false;
+  syncCards();
+  if (!showSnapshot(card.spec.code, +$("count").value)) {
+    status("No está disponible la copia inicial. Cambia un filtro o pulsa «Actualizar en el INE».");
+  }
 }
 const plain = s => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 function filter() {
-  const tokens = plain($("search").value).trim().split(/\s+/).filter(Boolean);
-  const items = catalog.filter(x => {
-    const searchable = plain([x.theme, x.question, x.indicator, x.table, x.table_title, ...x.series.flatMap(s => [s.territory, s.category])].join(" "));
+  const tokens = plain($("search").value).match(/[a-z0-9]+/g) || [];
+  const items = cards.filter(card => {
+    const {entry, spec} = card;
+    const searchable = plain([entry.theme, card.title, entry.indicator, entry.table, card.terms, spec.territory, spec.category].join(" "));
     return tokens.every(t => searchable.includes(t));
   });
-  $("matches").textContent = items.length ? items.length + (items.length === 1 ? " consulta guiada." : " consultas guiadas.") : "No hay coincidencias en el catálogo guiado.";
-  $("choices").replaceChildren(...items.map(x => {
+  const count = items.length;
+  $("matches").textContent = count
+    ? count + " de " + cards.length + " tarjetas de mediaINE."
+    : "Ninguna tarjeta coincide. Para otros territorios, abre una tarjeta del tema y cambia el filtro Territorio; para otras tablas, ve a INEbase.";
+  $("choices").replaceChildren(...items.map(card => {
     const b = document.createElement("button"), tag = document.createElement("small");
     b.className = "choice";
     b.type = "button";
-    b.dataset.id = x.id;
-    b.setAttribute("aria-pressed", String(x === selected));
-    tag.textContent = x.theme + " / " + x.table;
-    b.append(tag, document.createTextNode(x.question));
-    b.addEventListener("click", () => choose(x));
+    b.dataset.id = card.id;
+    b.dataset.code = card.spec.code;
+    tag.textContent = card.entry.theme + " / " + card.entry.table;
+    b.append(tag, document.createTextNode(card.title));
+    b.addEventListener("click", () => {
+      choose(card);
+      $("results").focus({preventScroll:true});
+      $("results").scrollIntoView({block:"start"});
+    });
     return b;
   }));
+  syncCards();
 }
 function el(tag, value) { const e = document.createElement(tag); e.textContent = value; return e; }
 function link(label, url) {
@@ -118,7 +160,11 @@ function chart(data) {
   target.append(g);
   $("caption").textContent = "Unidad: " + data.unit + ". Los círculos abiertos marcan datos no definitivos. No se conectan periodos con huecos." + (data.unit === "personas" && min > 0 ? " El eje vertical no empieza en cero." : "");
 }
-function render(data) {
+function render(data, mode, message="") {
+  data = {...data, source_mode:mode};
+  result = data;
+  $("mode").textContent = mode === "directo" ? "INE · Consulta en directo" : "INE · Copia local";
+  $("mode").dataset.mode = mode;
   $("scope").textContent = scope(data);
   const last = data.points.at(-1);
   $("latest").textContent = !last ? "El INE no devolvió periodos." : last.period + ": " + (last.value === null ? last.status : unitString(last.value, data.unit) + " · " + last.status.toLowerCase());
@@ -134,10 +180,18 @@ function render(data) {
   title.append(link("Tabla " + data.table + " · " + data.table_title, data.table_url));
   const links = el("p", "");
   links.append(link("Serie " + data.series, data.series_url), document.createTextNode(" · "), link("Consulta reproducible (JSON del INE)", data.api_url));
-  $("source").replaceChildren(title, links, el("p", data.official_series_name), el("p", "Extracción: " + dateFmt.format(new Date(data.extracted_at)) + " (hora peninsular española)."));
+  $("source").replaceChildren(title, links, el("p", data.official_series_name), el("p", "Extracción del INE: " + dateFmt.format(new Date(data.extracted_at)) + " (hora peninsular española)."),
+    el("p", mode === "directo" ? "Respuesta recibida en esta consulta." : "Vista de una copia fechada; no se ha consultado al INE ahora."));
   chart(data);
   $("report").hidden = false;
-  status(data.points.length ? data.points.length + " de " + data.requested_periods + " periodos solicitados · " + data.points.filter(p => p.value !== null).length + " con valor." : "No hay observaciones en la respuesta.");
+  const summary = data.points.length ? data.points.length + " de " + data.requested_periods + " periodos · " + data.points.filter(p => p.value !== null).length + " con valor." : "No hay observaciones en la respuesta.";
+  status(message ? message + " " + summary : summary);
+}
+function showSnapshot(code, count, message) {
+  const cached = snapshots[code];
+  if (!cached || cached.series !== code || !Array.isArray(cached.points)) return false;
+  render({...cached, requested_periods:count, points:cached.points.slice(-count)}, "copia_local", message);
+  return true;
 }
 async function request(path, signal) {
   const r = await fetch(path, {signal});
@@ -145,32 +199,45 @@ async function request(path, signal) {
   if (!r.ok) throw new Error(body.error || "No se pudo completar la consulta.");
   return body;
 }
-$("form").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!selected || active) return;
-  const series = selected.series.find(s => s.territory === $("territory").value && s.category === $("category").value);
-  if (!series) return;
-  resetResult("Consultando la serie oficial…");
+async function loadSeries() {
+  const spec = series();
+  if (!spec) return;
+  const count = +$("count").value;
+  resetResult("");
   const ctl = new AbortController();
   active = ctl;
   progress(true);
+  $("phase").textContent = "Consultando " + selected.indicator + " · " + spec.territory + "…";
   try {
-    const data = await request("./api/series?" + new URLSearchParams({code:series.code, n:$("count").value}), ctl.signal);
+    const data = await request("./api/series?" + new URLSearchParams({code:spec.code,n:count}), ctl.signal);
     if (active !== ctl) return;
-    render(data);
-    result = data;
-  } catch (error) {
-    if (active === ctl) {
-      $("report").hidden = true;
-      status(error instanceof SyntaxError ? "No se recibió una respuesta válida." : error.message);
+    if (data.series !== spec.code || data.requested_periods !== count || !Array.isArray(data.points)) {
+      throw new Error("La respuesta no corresponde a la serie solicitada.");
     }
+    $("phase").textContent = "Preparando el gráfico y la tabla…";
+    render(data,"directo");
+  } catch (error) {
+    if (active !== ctl) return;
+    const message = error instanceof SyntaxError ? "No se recibió una respuesta válida." :
+      error instanceof TypeError ? "No se pudo conectar con mediaINE." : error.message;
+    if (!showSnapshot(spec.code,count,message + " Se muestra la copia local.")) status(message);
   } finally {
     if (active === ctl) { active = null; progress(false); }
   }
+}
+$("form").addEventListener("submit", e => { e.preventDefault(); void loadSeries(); });
+$("cancel").addEventListener("click", () => {
+  const spec = series(), count = +$("count").value;
+  resetResult("Consulta cancelada.");
+  if (spec) showSnapshot(spec.code,count,"Consulta cancelada. Se muestra la copia local.");
 });
-$("cancel").addEventListener("click", () => resetResult("Consulta cancelada."));
-$("territory").addEventListener("change", () => { if (selected) categories(); });
-for (const id of ["territory", "category", "count"]) $(id).addEventListener("change", () => resetResult("Filtros modificados. Pulsa «Consultar al INE»."));
+for (const id of ["territory", "category", "count"]) $(id).addEventListener("change", () => {
+  if (!selected) return;
+  if (id === "territory") categories($("category").value);
+  syncCards();
+  resetResult("Preparando la consulta…");
+  pending = setTimeout(loadSeries, 160);
+});
 $("search").addEventListener("input", filter);
 function download(ext, type, content) {
   const url = URL.createObjectURL(new Blob([content], {type}));
@@ -181,11 +248,18 @@ function download(ext, type, content) {
 }
 $("csv").addEventListener("click", () => {
   if (!result || !result.points.length) return;
-  const headers = ["periodo","valor","estado","codigo_estado_ine","unidad","indicador","territorio","categoria","periodicidad","tabla_ine","serie_ine","url_tabla","url_consulta","extraccion_utc"];
+  const headers = ["periodo","valor","estado","codigo_estado_ine","unidad","indicador","territorio","categoria","periodicidad","tabla_ine","serie_ine","url_tabla","url_consulta","extraccion_utc","modo_consulta"];
   const v = result;
-  const lines = [headers, ...v.points.map(p => [p.period, p.value === null ? "" : String(p.value).replace(".", ","), p.status, p.status_code, v.unit, v.indicator, v.territory, v.category, v.frequency, v.table, v.series, v.table_url, v.api_url, v.extracted_at])];
+  const lines = [headers, ...v.points.map(p => [p.period, p.value === null ? "" : String(p.value).replace(".", ","), p.status, p.status_code, v.unit, v.indicator, v.territory, v.category, v.frequency, v.table, v.series, v.table_url, v.api_url, v.extracted_at, v.source_mode])];
   download("csv", "text/csv;charset=utf-8", "\uFEFF" + lines.map(line => line.map(x => '"' + String(x ?? "").replaceAll('"','""') + '"').join(";")).join("\r\n") + "\r\n");
 });
 $("json").addEventListener("click", () => { if(result) download("json", "application/json", JSON.stringify(result,null,2) + "\n"); });
-request("./api/catalog").then(items => { catalog = items; filter(); choose(items[0]); })
-  .catch(() => status("No se pudo cargar el catálogo. Vuelve a abrir la página."));
+request("./api/guided").then(data => {
+  catalog = data.catalog;
+  snapshots = data.snapshots;
+  const byCode = new Map(catalog.flatMap(entry => entry.series.map(spec => [spec.code, {entry,spec}])));
+  cards = data.presets.filter(x => byCode.has(x.code)).map(x => ({...x,...byCode.get(x.code)}));
+  if (!cards.length) throw new Error("Catálogo sin tarjetas.");
+  filter();
+  choose(cards[0]);
+}).catch(() => status("No se pudo cargar el catálogo. Vuelve a abrir la página."));
