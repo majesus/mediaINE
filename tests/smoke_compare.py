@@ -16,11 +16,11 @@ missing = os.getenv("MEDIAINE_MISSING", "Aragón")
 
 def body(code, n):
     entry, spec = specs[code]
-    base = samples.get(code) or samples["EPA667825" if entry["id"] == "paro" else "ECP320"]
+    base = samples.get(code) or samples["EPA667825" if entry["id"] == "paro" else "IPC290750" if entry["id"].startswith("ipc") else "ECP320"]
     shift = (sum(map(ord, spec["territory"])) % 17) / 10 if code not in samples else 0
     points = [{**p, "value": round(p["value"] + shift, 2)} for p in base["points"][-n:]]
     return {**base, "series": code, "territory": spec["territory"], "category": spec["category"],
-            "official_series_name": spec["name"], "requested_periods": n, "points": points}
+            "official_series_name": spec["name"], "indicator": entry["indicator"], "requested_periods": n, "points": points}
 
 
 with sync_playwright() as pw:
@@ -63,6 +63,16 @@ with sync_playwright() as pw:
     # Cambiar de consulta limpia la comparación.
     page.locator('[data-id="ipc-general"]').click()
     expect(page.locator("#territorial")).to_be_hidden()
+    # Variación mensual del IPC como serie oficial independiente, conservando el grupo elegido.
+    expect(page.locator("#switch-measure")).to_have_text("Ver variación mensual")
+    page.locator("#switch-measure").click()
+    expect(page.locator("#indicator")).to_have_text("IPC: variación mensual (base 2025)")
+    expect(page.locator("#report:not([hidden]) #mode[data-mode=directo]")).to_be_visible()
+    expect(page.locator("#scope")).to_contain_text("variación mensual")
+    expect(page.locator("#switch-measure")).to_have_text("Ver variación interanual")
+    expect(page.locator("#descriptive-caption")).to_contain_text("Variaciones mensuales")
+    page.locator("#switch-measure").click()
+    expect(page.locator("#indicator")).to_have_text("IPC: variación interanual (base 2025)")
     assert not errors, errors
     print("PASS: comparación territorial, ausencias, crecimiento y limpieza")
     browser.close()

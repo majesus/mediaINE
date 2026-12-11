@@ -147,3 +147,4 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;line-h
 #territorial-table tr.is-selected td:first-child{box-shadow:inset 3px 0 var(--accent)}
 #territorial-table tr.national-row th,#territorial-table tr.national-row td{border-bottom:2px solid var(--dark);font-weight:700}
 @media(max-width:560px){#territorial-table th:nth-child(5),#territorial-table td:nth-child(5){display:none}}
+.measure-switch{margin:8px 0 0}.measure-switch button{font-size:12px;min-height:36px;border-style:dashed}

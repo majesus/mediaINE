@@ -65,3 +65,12 @@ assert.equal(apply("poblacion",[{...pop,points:pop.points.slice(-4)}]).rows[0].g
 assert.equal(apply("ipc",[snapshots.IPC290750]).rows[0].growth,null);
 assert.equal(apply("poblacion",[pop]).rows[0].window,null);
 console.log("PASS: extremos de ventana y crecimiento anual compuesto");
+
+// IPC: variación mensual (serie oficial distinta de la interanual)
+const m=mk([0.3,-0.2,0.5,-0.6,0.1]);
+d=compute("ipc-mensual",[{...m,frequency:"mensual",unit:"%"}],timeline([m]));
+assert.equal(d.kind,"ipc-mensual");
+assert.equal(d.rows[0].change,Number((0.1-(-0.6)).toFixed(10)));
+assert.equal(d.rows[0].window.position,"intermedio");
+assert.match(d.method,/No es la inflación interanual/);
+console.log("PASS: IPC variación mensual");

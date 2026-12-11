@@ -9,6 +9,7 @@ let snapshots = {}, selected, active = null, result = null;
 let lastComparison = null, territorialCtl = null, pending = null, clock = null, marked = new Set(), view = "series", chartWidth = 0;
 const maxMarked = 4;
 const allSexes = ["Hombres", "Mujeres"];
+const isIpc = id => id==="ipc"||id==="ipc-mensual";
 const isGender = () => selected && ["poblacion","paro"].includes(selected.id);
 const T = labels.territory, PL = (p, f) => labels.period(p, f);
 const scope = v => [v.indicator, T(v.territory), v.category, v.frequency, v.unit].join(" · ");
@@ -71,7 +72,7 @@ function syncSelection() {
   if (!total) view = "series";
   $("view-mode").hidden = !total;
   $("display-mode").value = view;
-  $("filter-note").textContent = selected.id === "ipc"
+  $("filter-note").textContent = isIpc(selected.id)
     ? "Compara hasta cuatro grupos. El índice general es una serie oficial, no la media de los grupos marcados."
     : total ? "El total es la serie publicada para ambos sexos en este territorio. No combina las tasas por media simple."
     : "Marca las series que quieras comparar. Para agrupar hombres y mujeres, marca solo esas dos opciones.";
@@ -109,7 +110,10 @@ function choose(card, fetchIfMissing=false) {
   territories.sort((x,y)=>x==="España"?-1:y==="España"?1:T(x).localeCompare(T(y),"es"));
   $("territory").replaceChildren(...territories.map(x=>new Option(T(x),x)));
   $("territory").disabled = territories.length === 1;
-  $("category-label").textContent = selected.id === "ipc" ? "Grupo del IPC" : "Sexo";
+  $("category-label").textContent = isIpc(selected.id) ? "Grupo del IPC" : "Sexo";
+  const sibling = selected.sibling && catalog.find(e=>e.id===selected.sibling.id);
+  $("measure-switch").hidden = !sibling;
+  if (sibling) $("switch-measure").textContent = selected.sibling.label;
   $("territory").value = card.spec.territory;
   categories([card.spec.category]);
   $("count").value = "12";
@@ -131,7 +135,8 @@ const words = s => (plain(s).match(/[a-z0-9]+/g) || []).filter(w=>!stopWords.has
 const searchAliases = {
   poblacion: "residentes habitantes demografia",
   paro: "desempleo EPA parado parados laboral",
-  ipc: "inflacion precios variacion interanual coste vida"
+  ipc: "inflacion precios variacion interanual coste vida",
+  "ipc-mensual": "inflacion precios variacion mensual mes anterior coste vida"
 };
 function buildSearchIndex() {
   const territoryAlias = {
@@ -148,8 +153,8 @@ function buildSearchIndex() {
       ["Ambos sexos","Total"].includes(spec.category)?"total ambos sexos":"";
     const national=spec.territory==="España"?"nacional":"";
     const periodic=({anual:"año años",trimestral:"trimestre trimestres",mensual:"mes meses"})[entry.frequency];
-    const label=entry.id==="ipc"?"IPC: "+spec.category:entry.indicator;
-    return {entry,spec,label,detail:[T(spec.territory),entry.id==="ipc"?"Mensual · variación interanual":
+    const label=isIpc(entry.id)?"IPC: "+spec.category:entry.indicator;
+    return {entry,spec,label,detail:[T(spec.territory),entry.id==="ipc"?"Mensual · variación interanual":entry.id==="ipc-mensual"?"Mensual · variación mensual":
       [spec.category,entry.frequency==="anual"?"Media anual":"Trimestral"].join(" · ")].join(" · "),
       tokens:[...new Set(words([entry.id,entry.theme,entry.indicator,entry.table,entry.frequency,periodic,
         spec.code,spec.territory,T(spec.territory),spec.category,national,gender,territoryAlias[spec.territory],searchAliases[entry.id]].join(" ")))]};
@@ -160,7 +165,7 @@ function matchingSeries(value) {
   // «Precio de la vivienda» no es el grupo Vivienda del IPC.
   const realEstate=/(?:precio[s]? (?:de (?:la )?)?vivienda|precio[s]? (?:de )?(?:los )?pisos|hipoteca[s]?|alquiler(?:es)?)/.test(plain(value))
     && !tokens.includes("ipc") && !tokens.includes("inflacion");
-  return searchIndex.filter(row=>!(realEstate&&row.entry.id==="ipc")
+  return searchIndex.filter(row=>!(realEstate&&isIpc(row.entry.id))
     && tokens.every(t=>row.tokens.some(w=>w.startsWith(t))));
 }
 function closeCatalog() {
@@ -191,8 +196,8 @@ function showCatalog() {
     if (i===0||row.entry.id!==suggestions[i-1].entry.id) {
       const group=el("div","");
       group.setAttribute("role","group");
-      group.setAttribute("aria-label",row.entry.theme);
-      const label=el("div",row.entry.theme);
+      group.setAttribute("aria-label",row.entry.group||row.entry.theme);
+      const label=el("div",row.entry.group||row.entry.theme);
       label.className="catalog-group-label";
       label.setAttribute("aria-hidden","true");
       group.append(label);
@@ -288,7 +293,16 @@ function describeChanges(data) {
     if(gap.change!==null) sentences.push("La diferencia mujeres − hombres "+
       (gap.change===0?"no varía":"cambia "+signed(gap.change)+" puntos porcentuales")+" respecto a "+PL(data.reference_period,fq)+".");
   } else {
-    sentences.push((kind==="ipc"?"Cambio de la tasa interanual: ":"")+rows.map(r=>r.label+": "+desc(r)).join("; ")+".");
+    sentences.push((kind==="ipc"?"Cambio de la tasa interanual: ":kind==="ipc-mensual"?"Cambio de la variación mensual: ":"")+rows.map(r=>r.label+": "+desc(r)).join("; ")+".");
+  }
+  if(kind==="ipc-mensual") {
+    const g=rows.find(r=>r.label==="Índice general");
+    if (g?.current) sentences.push("En "+PL(data.current_period,fq)+", el índice general "+(g.current.value===0?"no varía respecto al mes anterior.":g.current.value>0?"sube un "+changeFmt.format(g.current.value)+" % respecto al mes anterior.":"baja un "+changeFmt.format(Math.abs(g.current.value))+" % respecto al mes anterior."));
+    if (rows.length>1 && rows.every(r=>r.current)) {
+      const max=Math.max(...rows.map(r=>r.current.value)), top=rows.filter(r=>r.current.value===max);
+      if (top.length<rows.length) sentences.push("Entre las series seleccionadas, "+top.map(r=>r.label).join(" y ")+" registra"+(top.length>1?"n":"")+" la mayor variación mensual: "+changeFmt.format(max)+" %.");
+      else sentences.push("Las series seleccionadas tienen la misma variación mensual publicada.");
+    }
   }
   if(kind==="ipc") {
     const general=rows.find(r=>r.label==="Índice general");
@@ -306,7 +320,7 @@ function describeChanges(data) {
     }
   }
   $("descriptive-summary").textContent=sentences.join(" ");
-  $("descriptive-caption").textContent=data.comparison+" · "+T(data.territory)+(kind==="ipc"?" · Tasas interanuales":kind==="poblacion"?" · Personas":"");
+  $("descriptive-caption").textContent=data.comparison+" · "+T(data.territory)+(kind==="ipc"?" · Tasas interanuales":kind==="ipc-mensual"?" · Variaciones mensuales":kind==="poblacion"?" · Personas":"");
   $("descriptive-prev").textContent=PL(data.reference_period,fq);
   $("descriptive-now").textContent=PL(data.current_period,fq);
   const shown=gap?[...rows,gap]:rows;
@@ -323,7 +337,7 @@ function describeChanges(data) {
   const notices=["Diferencias descriptivas, sin contraste de significación."];
   if(kind==="paro") notices.push("La EPA es una encuesta: sus cifras tienen error de muestreo, que el INE publica aparte y esta aplicación no incorpora. Una variación pequeña puede no reflejar un cambio real.");
   const absent=rows.filter(r=>!r.current);
-  if(kind==="ipc"&&absent.length&&absent.length<rows.length) notices.push("Para "+PL(data.current_period,fq)+" el INE solo ha publicado "+
+  if(isIpc(kind)&&absent.length&&absent.length<rows.length) notices.push("Para "+PL(data.current_period,fq)+" el INE solo ha publicado "+
     rows.filter(r=>r.current).map(r=>r.label).join(", ")+" (dato de avance). El resto de series se incorporará después, por lo que aún no hay comparación completa.");
   else if(shown.some(r=>r.change===null)) notices.push(kind==="poblacion"&&result.items[0].requested_periods===4?
     "Para comparar con el mismo trimestre de hace un año, selecciona al menos 8 trimestres.":
@@ -483,7 +497,7 @@ function renderTerritorial(data, item, end, entries) {
 }
 function headlineDelta(items) {
   const node=$("delta"), data=result.analysis, row=data?.rows[0];
-  const ok=items.length===1 && row && row.change!==null && data.kind!=="ipc";
+  const ok=items.length===1 && row && row.change!==null && !isIpc(data.kind);
   node.hidden=!ok;
   if (!ok) return;
   const rel=row.relative==null?"":" ("+signed(row.relative)+" %)";
@@ -658,6 +672,15 @@ $("csv").addEventListener("click", () => {
   const headers = ["periodo","valor","estado","codigo_estado_ine","unidad","indicador","territorio","categoria","periodicidad","tabla_ine","serie_ine","url_tabla","url_consulta","extraccion_utc","modo_consulta"];
   const lines = [headers, ...result.items.flatMap(v=>v.points.map(p => [p.period, p.value === null ? "" : String(p.value).replace(".", ","), p.status, p.status_code, v.unit, v.indicator, v.territory, v.category, v.frequency, v.table, v.series, v.table_url, v.api_url, v.extracted_at, v.source_mode]))];
   download("csv", "text/csv;charset=utf-8", "\uFEFF" + lines.map(line => line.map(x => '"' + String(x ?? "").replaceAll('"','""') + '"').join(";")).join("\r\n") + "\r\n");
+});
+$("switch-measure").addEventListener("click",()=>{
+  const sibling=selected?.sibling && catalog.find(e=>e.id===selected.sibling.id);
+  if (!sibling) return;
+  const keep=[...marked], first=sibling.series.find(s=>s.category===keep[0]) || sibling.series[0];
+  choose({entry:sibling,spec:first},false);
+  categories(keep);
+  changed();
+  $("results").focus({preventScroll:true});
 });
 $("compare-territory").addEventListener("click",()=>{ void compareTerritories(); });
 $("copy-cite").addEventListener("click",async()=>{

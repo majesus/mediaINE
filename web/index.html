@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=8"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=2"></script><script defer src="./analysis.js?v=2"></script><script defer src="./compare.js?v=1"></script><script defer src="./app.js?v=8"></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=9"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=2"></script><script defer src="./analysis.js?v=3"></script><script defer src="./compare.js?v=1"></script><script defer src="./app.js?v=9"></script>
 </head>
 <body>
 <div class="wrap">
@@ -52,6 +52,7 @@
             <select id="count"><option value="4"></option><option value="8"></option><option value="12" selected></option><option value="24"></option></select>
             <p id="unit" class="hint"></p><p id="filter-note" class="hint"></p>
           </fieldset>
+          <p id="measure-switch" class="measure-switch" hidden><button type="button" id="switch-measure"></button></p>
           <div class="actions"><button id="submit" class="primary" type="submit" disabled>Actualizar en el INE</button><button type="button" id="cancel" hidden>Cancelar</button></div>
         </form>
         <details><summary>Cómo interpretar esta serie</summary><p id="method" class="hint"></p></details>
