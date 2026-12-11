@@ -16,6 +16,11 @@ Una tarjeta abre al instante una copia fechada de la serie oficial. Puedes ver y
 
 **Filtros disponibles:** 20 territorios × 3 categorías de sexo en población y paro; índice general y 13 grupos en IPC nacional. Los desplegables no mezclan unidades ni periodicidades: el IPC sigue siendo interanual, la EPA sigue siendo media anual y la población sigue siendo trimestral. Las opciones están respaldadas por códigos de serie oficiales; pueden faltar observaciones en determinados periodos.
 
+**Comparar y agrupar.** En Sexo o Grupo del IPC, marca las opciones que quieras superponer (hasta cuatro líneas). Cada línea corresponde a una serie independiente del INE, con la misma unidad, periodicidad y territorio. Si marcas solo Hombres y Mujeres, el selector **Mostrar** permite pasar de dos líneas al total oficial. En la EPA, el INE divide el total de personas paradas entre el total de personas activas: no es la media simple de las dos tasas ([definición del INE](https://www.ine.es/DEFIne/es/concepto.htm?c=4460)). En población se usa el total publicado. No se fabrican agregados de territorios o de grupos del IPC; el índice general del IPC existe como serie oficial independiente.
+
+**Publicar un gráfico.** Pasa el puntero por un periodo, tócalo o entra con Tab y usa las flechas para consultar valores exactos y su estado. Los puntos son observaciones publicadas; los tramos son splines de Hermite que preservan la forma, sin crear picos entre observaciones ni unir huecos. No se calculan nuevos datos en los tramos. El gráfico identifica los ejes que no parten de cero. **Descargar gráfico SVG** genera una figura vectorial con leyenda y fuente; CSV y JSON conservan la procedencia de cada serie. Si falla una serie, el gráfico solo recurre a la copia local si están disponibles todas las series seleccionadas; no mezcla resultados en directo y copias.
+
+
 Las tablas, el gráfico y las exportaciones utilizan el mismo resultado. El CSV usa UTF-8 con BOM, punto y coma y coma decimal; el JSON conserva los números y la ficha de procedencia. Ambos identifican si se usó una copia o una consulta en directo. Se muestran hasta 24 periodos publicados; no se inventan periodos ni valores, no se reagrupan datos y no se interpolan huecos. Un cero publicado es distinto de un dato ausente.
 
 ## Usar mediaINE en Windows
@@ -75,7 +80,7 @@ Para servir en la raíz de un dominio propio, usa `location /`. Configura autent
 2. Cruza el código de la serie en `DATOS_TABLA/<tabla>` con `DATOS_SERIE/<código>`. Introduce nombre literal, código de unidad y escala en `catalog.json`; solo añade cruces observados.
 3. Comprueba periodos, marcadores de secreto/ausencia y que la vista no convierta tasas en recuentos. El servidor rechaza cambios de nombre, unidad, escala o duplicados; investiga antes de actualizar la ficha.
 4. Actualiza `presets.json` si procede y ejecuta `python refresh_snapshots.py` para regenerar las vistas iniciales. Se validan todas las series antes de sustituir la copia. Revisa las fechas de extracción y las notas de cada página de origen antes de incorporar la nueva versión al repositorio.
-5. Prueba las tres rutas (tabla, gráfico y exportación) con valores recién obtenidos, y separa incidencias de la fuente de incidencias del código. Ejecuta `python -m unittest discover -s tests -v` y `node --check web/app.js`; conserva observaciones de contraste con fecha, serie y enlace.
+5. Prueba las tres rutas (tabla, gráfico y exportación) con valores recién obtenidos, y separa incidencias de la fuente de incidencias del código. Ejecuta `python -m unittest discover -s tests -v` y `node --check web/app.js`, `node --check web/chart.js` y `node tests/test_chart.cjs`; conserva observaciones de contraste con fecha, serie y enlace.
 
 ## Asistentes opcionales
 

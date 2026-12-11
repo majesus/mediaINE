@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 CATALOG = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 SERIES = {s["code"]: (entry, s) for entry in CATALOG for s in entry["series"]}
 FILES = {"/": ("index.html", "text/html"), "/styles.css": ("styles.css", "text/css"),
-         "/app.js": ("app.js", "text/javascript")}
+         "/app.js": ("app.js", "text/javascript"), "/chart.js": ("chart.js", "text/javascript")}
 PRESETS = json.loads((ROOT / "presets.json").read_text(encoding="utf-8"))
 LIMITS = ("4", "8", "12", "24")
 API = "https://servicios.ine.es/wstempus/js/es/DATOS_SERIE/"

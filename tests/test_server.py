@@ -53,7 +53,12 @@ class Tests(unittest.TestCase):
         r = json.loads(body)
         self.assertEqual(len(r["presets"]), 9)
         self.assertEqual(len({p["id"] for p in r["presets"]}), 9)
-        self.assertEqual({p["code"] for p in r["presets"]}, set(r["snapshots"]))
+        expected = {p["code"] for p in r["presets"]}
+        for code in expected.copy():
+            entry, spec = SERIES[code]
+            if entry["id"] in {"poblacion", "paro"}:
+                expected.update(s["code"] for s in entry["series"] if s["territory"] == spec["territory"])
+        self.assertEqual(expected, set(r["snapshots"]))
         for code, result in r["snapshots"].items():
             entry, spec = SERIES[code]
             self.assertEqual(result["table"], entry["table"])

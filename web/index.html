@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="stylesheet" href="./styles.css?v=2"><script defer src="./app.js?v=2"></script>
+  <link rel="stylesheet" href="./styles.css?v=3"><script defer src="./chart.js?v=1"></script><script defer src="./app.js?v=3"></script>
 </head>
 <body>
 <div class="wrap">
@@ -28,12 +28,20 @@
     </section>
     <div class="layout">
       <section class="panel settings" aria-labelledby="filters">
-        <h2 id="filters">02 / Configura la serie</h2>
+        <h2 id="filters">02 / Configura la consulta</h2>
         <form id="form">
           <fieldset id="fields" disabled>
             <legend id="indicator">Cargando catálogo…</legend>
             <label for="territory">Territorio</label><select id="territory"></select>
-            <label for="category" id="category-label">Categoría</label><select id="category"></select>
+            <span class="filter-label" id="category-label">Categoría</span>
+            <details id="category-menu" class="filter-menu">
+              <summary id="category-summary" aria-labelledby="category-label category-summary"></summary>
+              <div id="category" aria-labelledby="category-label" role="group"></div>
+            </details>
+            <div id="view-mode" hidden>
+              <label for="display-mode">Mostrar</label>
+              <select id="display-mode"><option value="series">Una línea por opción</option><option value="total">Solo el total oficial del INE</option></select>
+            </div>
             <label for="count">Periodo</label>
             <select id="count"><option value="4"></option><option value="8"></option><option value="12" selected></option><option value="24"></option></select>
             <p id="unit" class="hint"></p><p id="filter-note" class="hint"></p>
@@ -52,8 +60,11 @@
         </div>
         <div id="report" hidden>
           <div class="headline"><p id="mode" class="data-mode"></p><p id="scope"></p><p id="latest"></p></div>
-          <figure id="figure" hidden><div id="plot"></div><figcaption id="caption"></figcaption></figure>
-          <table><caption>Valores publicados por el INE</caption><thead><tr><th scope="col">Periodo</th><th scope="col" class="num">Valor</th><th scope="col">Estado</th></tr></thead><tbody id="rows"></tbody></table>
+          <figure id="figure" hidden>
+            <div id="plot"></div>
+            <div class="figure-foot"><figcaption id="caption"></figcaption><button id="svg-download" type="button">Descargar gráfico SVG ↓</button></div>
+          </figure>
+          <table><caption>Valores publicados por el INE</caption><thead id="table-head"></thead><tbody id="rows"></tbody></table>
           <div id="source" class="source"></div>
           <div class="actions"><button type="button" id="csv">Descargar CSV ↓</button><button type="button" id="json">Ficha y datos JSON ↓</button></div>
         </div>

@@ -26,7 +26,7 @@ with sync_playwright() as pw:
             q = parse_qs(urlsplit(route.request.url).query)
             code, n = q["code"][0], int(q["n"][0])
             queries.append((code,n))
-            if n == 4:
+            if n == 4 or code not in samples:
                 route.fulfill(status=502, json={"error":"El INE no está disponible."})
                 return
             if n == 24:
@@ -43,10 +43,10 @@ with sync_playwright() as pw:
         assert page.locator("#mode").text_content() == "INE · Copia local"
         assert not queries
         expect(page.locator("#territory option")).to_have_count(20)
-        expect(page.locator("#category option")).to_have_count(3)
+        expect(page.locator("#category input")).to_have_count(3)
         page.locator('[data-id="ipc-general"]').click()
         expect(page.locator("#category-label")).to_have_text("Grupo del IPC")
-        expect(page.locator("#category option")).to_have_count(14)
+        expect(page.locator("#category input")).to_have_count(14)
         expect(page.locator("#territory")).to_be_disabled()
         assert not queries
         page.locator("#search").fill("España")
@@ -64,9 +64,11 @@ with sync_playwright() as pw:
         expect(page.locator("#report:not([hidden]) #mode[data-mode=directo]")).to_be_visible()
         assert queries == [("EPA667825",12)]
         assert "España" in page.locator("#scope").text_content()
-        page.locator("#category").select_option("Mujeres")
+        page.locator("#category-summary").click()
+        page.get_by_role("checkbox", name="Mujeres", exact=True).check()
+        page.get_by_role("checkbox", name="Ambos sexos", exact=True).uncheck()
         expect(page.locator("#report:not([hidden]) #scope")).to_contain_text("Mujeres")
-        assert queries[-1] == ("EPA667687",12)
+        assert ("EPA667687",12) in queries
         page.locator("#count").select_option("8")
         expect(page.locator("#rows tr")).to_have_count(8)
         assert queries[-1] == ("EPA667687",8)
@@ -94,6 +96,64 @@ with sync_playwright() as pw:
         expect(page.locator("#progress")).to_be_hidden()
         expect(page.locator("#report:not([hidden]) #mode[data-mode=directo]")).to_be_visible()
         assert queries[-1] == ("EPA667687",24)
+        page.get_by_role("checkbox", name="Hombres", exact=True).check()
+        expect(page.locator("#view-mode")).to_be_visible()
+        assert page.locator("#display-mode").input_value() == "series"
+        page.locator("#count").select_option("12")
+        expect(page.locator("#plot path[data-curve]")).to_have_count(2)
+        assert all(" C " in p.get_attribute("d") for p in page.locator("#plot path[data-curve]").all())
+        expect(page.locator("#rows tr")).to_have_count(24)
+        expect(page.locator("#source")).to_contain_text("EPA667963")
+        expect(page.locator("#source")).to_contain_text("EPA667687")
+        hit = page.locator(".chart-hit").last
+        if width == 1253:
+            hit.hover()
+        else:
+            hit.click()
+        expect(page.locator(".chart-tip")).to_be_visible()
+        expect(page.locator(".chart-tip")).to_contain_text("9,26 %")
+        expect(page.locator(".chart-tip")).to_contain_text("11,89 %")
+        page.locator(".chart-hit").first.focus()
+        page.keyboard.press("End")
+        expect(hit).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(page.locator(".chart-tip")).to_be_hidden()
+        with page.expect_download() as downloaded:
+            page.locator("#svg-download").click()
+        from xml.etree import ElementTree
+        figure=ElementTree.parse(downloaded.value.path()).getroot()
+        assert figure.attrib["width"] == "960"
+        assert len(figure.findall(".//{*}path")) == 2
+        assert "Tabla 72988" in "".join(figure.itertext())
+        assert not figure.findall(".//*[@tabindex]")
+        with page.expect_download() as downloaded:
+            page.locator("#json").click()
+        payload=json.loads(Path(downloaded.value.path()).read_text())
+        assert {s["series"] for s in payload["series"]} == {"EPA667963","EPA667687"}
+        page.locator("#display-mode").select_option("total")
+        expect(page.locator("#scope")).to_contain_text("Ambos sexos")
+        expect(page.locator("#latest")).to_contain_text("10,5 %")
+        expect(page.locator("#source")).to_contain_text("No se promedian")
+        assert queries[-1] == ("EPA667825",12)
+        page.locator("#display-mode").select_option("series")
+        page.locator("#count").select_option("4")
+        expect(page.locator("#mode")).to_have_text("INE · Copia local")
+        expect(page.locator("#rows tr")).to_have_count(8)
+        page.get_by_role("checkbox", name="Hombres", exact=True).uncheck()
+        page.get_by_role("checkbox", name="Mujeres", exact=True).uncheck()
+        expect(page.locator("#status")).to_contain_text("Marca al menos")
+        expect(page.locator("#submit")).to_be_disabled()
+        expect(page.locator("#report")).to_be_hidden()
+        page.locator("#search").fill("")
+        page.locator('[data-id="ipc-general"]').click()
+        assert not page.locator("#view-mode").is_visible()
+        page.locator("#category-summary").click()
+        for label in ["Sanidad","Transporte","Enseñanza"]:
+            page.get_by_role("checkbox", name=label, exact=True).check()
+        expect(page.get_by_role("checkbox", name="Vestido y calzado", exact=True)).to_be_disabled()
+        assert not page.locator("#view-mode").is_visible()
+        expect(page.locator("#status")).to_contain_text("No se muestra una comparación incompleta")
+        expect(page.locator("#report")).to_be_hidden()
         assert not errors, errors
         print(f"PASS {width}px: 9 tarjetas, filtros locales, copias, actualización y exportación")
         page.close()
