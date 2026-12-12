@@ -38,6 +38,14 @@ No hay imputación, contraste de significación ni interpretación causal. La ap
 
 Las tablas, el gráfico y las exportaciones utilizan el mismo resultado. El CSV usa UTF-8 con BOM, punto y coma y coma decimal; el JSON conserva los números y la ficha de procedencia. Ambos identifican si se usó una copia o una consulta en directo. Se muestran hasta 24 periodos publicados; no se inventan periodos ni valores, no se reagrupan datos y no se interpolan huecos. Un cero publicado es distinto de un dato ausente.
 
+### Cómo interpretar comparaciones y descargas
+
+Al buscar **IPC mensual** se muestran las variaciones frente al mes anterior. Para comparar con el mismo mes del año anterior, busca **IPC interanual**. Cambiar de medida conserva los grupos y el número de meses solicitados.
+
+Si las fechas difieren, la consola indica cuántas tienen datos válidos para todas las series. Puedes desplegar el último periodo común sin perder la observación más reciente. El CSV conserva los registros recibidos en la ventana visible. Las fechas sin registro de origen aparecen con un guion en la tabla y no generan filas artificiales en el CSV. El objeto `coverage` del JSON distingue fechas visibles, periodos comunes y recuentos por serie.
+
+La comparación territorial consulta de nuevo las series. Puedes cancelarla sin perder la ficha. Si cambia un valor o estado, revisa el aviso antes de citarlo y actualiza la ficha si lo necesitas. En el JSON, `territorial_comparison.sources` conserva la procedencia y `reconciliation` distingue coincidencias, discrepancias y casos sin cotejo posible. La clasificación requiere las 19 unidades únicas con valores válidos. La referencia nacional se verifica por separado.
+
 ## Usar mediaINE en Windows
 
 1. Instala [Python 3.11 o posterior](https://www.python.org/downloads/windows/) si todavía no lo tienes.
@@ -96,6 +104,8 @@ Para servir en la raíz de un dominio propio, usa `location /`. Configura autent
 3. Comprueba periodos, marcadores de secreto/ausencia y que la vista no convierta tasas en recuentos. El servidor rechaza cambios de nombre, unidad, escala o duplicados; investiga antes de actualizar la ficha.
 4. Actualiza `presets.json` si procede y ejecuta `python refresh_snapshots.py` para regenerar las vistas iniciales. Se validan todas las series antes de sustituir la copia. Revisa las fechas de extracción y las notas de cada página de origen antes de incorporar la nueva versión al repositorio.
 5. Prueba las tres rutas (tabla, gráfico y exportación) con valores recién obtenidos, y separa incidencias de la fuente de incidencias del código. Ejecuta `python -m unittest discover -s tests -v` y `node --check web/app.js`, `node --check web/chart.js` y `node tests/test_chart.cjs` y `node tests/test_analysis.cjs`, `node tests/test_compare.cjs`; `python tools/listar_series_tabla.py <tabla>` lista los códigos exactos de una tabla; conserva observaciones de contraste con fecha, serie y enlace.
+
+**Prueba de interfaz opcional.** Con Playwright para Python, Chromium y el servidor local activos, ejecuta `python tests/browser_audit.py`. Puedes indicar la ruta del ejecutable en `CHROMIUM` y la URL local en `MEDIAINE_URL`. La prueba usa las copias de referencia y simula respuestas de las series sin depender de la disponibilidad del INE.
 
 ## Asistentes opcionales
 

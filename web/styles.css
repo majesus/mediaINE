@@ -148,3 +148,12 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;line-h
 #territorial-table tr.national-row th,#territorial-table tr.national-row td{border-bottom:2px solid var(--dark);font-weight:700}
 @media(max-width:560px){#territorial-table th:nth-child(5),#territorial-table td:nth-child(5){display:none}}
 .measure-switch{margin:8px 0 0}.measure-switch button{font-size:12px;min-height:36px;border-style:dashed}
+
+
+.regional-status{display:none}
+@media(max-width:560px){
+  .regional-status{display:block;font-size:11px;overflow-wrap:anywhere;white-space:normal;font-weight:400}
+}
+#revision{border-left-color:var(--accent)}
+#revision p{margin:0 0 8px}
+#common{margin-top:10px}

@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=9"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=2"></script><script defer src="./analysis.js?v=3"></script><script defer src="./compare.js?v=1"></script><script defer src="./app.js?v=9"></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=10"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=2"></script><script defer src="./analysis.js?v=4"></script><script defer src="./compare.js?v=2"></script><script defer src="./app.js?v=10"></script>
 </head>
 <body>
 <div class="wrap">
@@ -67,6 +67,7 @@
         </div>
         <div id="report" hidden>
           <div class="headline"><p id="mode" class="data-mode"></p><p id="scope"></p><p id="latest"></p><p id="delta" class="delta" hidden></p></div>
+          <details id="common" hidden><summary id="common-label"></summary><ul id="common-values"></ul></details>
           <figure id="figure" hidden>
             <div id="plot"></div>
             <div class="figure-foot"><figcaption id="caption"></figcaption><button id="svg-download" type="button">Descargar gráfico SVG ↓</button></div>
@@ -89,7 +90,11 @@
           <section id="territorial" class="descriptive" aria-labelledby="territorial-title" hidden>
             <div class="panelhead"><h3 id="territorial-title">Comparación territorial</h3><span class="badge">Consulta en directo</span></div>
             <p class="hint" id="territorial-intro"></p>
-            <div class="actions"><button type="button" id="compare-territory">Comparar con las demás comunidades</button></div>
+            <div class="actions"><button type="button" id="compare-territory">Comparar con las demás comunidades</button><button type="button" id="cancel-territory" hidden>Cancelar comparación</button></div>
+            <div id="revision" class="window-notes" role="alert" hidden>
+              <p id="revision-text"></p>
+              <button type="button" id="refresh-file">Actualizar ficha completa en el INE</button>
+            </div>
             <p id="territorial-status" class="hint" role="status" aria-live="polite"></p>
             <p class="descriptive-plain" id="territorial-plain" hidden><strong>En palabras sencillas</strong><span id="territorial-summary"></span></p>
             <table id="territorial-table" hidden><caption id="territorial-caption"></caption>
@@ -102,7 +107,8 @@
           <table><caption>Valores publicados por el INE</caption><thead id="table-head"></thead><tbody id="rows"></tbody></table>
           <div id="source" class="source"></div>
           <div class="cite"><h3>Cita sugerida</h3><p id="cite-text"></p><button type="button" id="copy-cite">Copiar cita</button></div>
-          <div class="actions"><button type="button" id="csv">Descargar CSV ↓</button><button type="button" id="json">Ficha y datos JSON ↓</button></div>
+          <div class="actions"><button type="button" id="csv">Observaciones CSV ↓</button><button type="button" id="json">Ficha y datos JSON ↓</button></div>
+          <a class="to-filters" href="#filters">Modificar esta consulta ↑</a>
         </div>
       </section>
     </div>
