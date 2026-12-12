@@ -46,18 +46,24 @@ Si las fechas difieren, la consola indica cuántas tienen datos válidos para to
 
 La comparación territorial consulta de nuevo las series. Puedes cancelarla sin perder la ficha. Si cambia un valor o estado, revisa el aviso antes de citarlo y actualiza la ficha si lo necesitas. En el JSON, `territorial_comparison.sources` conserva la procedencia y `reconciliation` distingue coincidencias, discrepancias y casos sin cotejo posible. La clasificación requiere las 19 unidades únicas con valores válidos. La referencia nacional se verifica por separado.
 
-## Paquete de R, versión móvil y webR
+## Paquete de R, versión móvil y demo webR
 
-La carpeta [`r/`](r/README.md) contiene el paquete de R **mediaINE**, preparado para CRAN (no enviado). Distribuye la misma interfaz que `web/`, byte a byte, con versión de escritorio y versión móvil: por debajo de 720 px se aplican `mobile.css` y `mobile.js` (barra superior fija, ejemplos como índice numerado, navegación inferior por pasos y aviso legal como hoja inferior). La web y el paquete comparten esos archivos, así que no hay diferencias entre ellos.
+La carpeta [`r/`](r/README.md) contiene el paquete de R **mediaINE**, preparado para CRAN (todavía no enviado). Distribuye la misma interfaz que `web/`, byte a byte, con **versión de escritorio** y **versión móvil**: por debajo de 720 px se aplican `mobile.css` y `mobile.js` (barra superior fija, ejemplos como índice numerado, navegación inferior por pasos y aviso legal como hoja inferior). La web y el paquete comparten esos archivos, así que no hay diferencias entre ellos.
 
 ```r
+install.packages("httpuv")
 install.packages("r", repos = NULL, type = "source")  # desde la raíz del repositorio
-mediaINE::run()                # R consulta y valida la API del INE (necesita httpuv)
+mediaINE::run()                # escritorio; R consulta y valida la API del INE
+mediaINE::run(host = "0.0.0.0")  # lo mismo, accesible desde el móvil en la misma wifi
 mediaINE::run(mode = "webr")   # R se ejecuta en el navegador con webR
 mediaINE::ine_series("IPC290750", n = 12)  # data.frame con procedencia
 ```
 
-En la versión webR, el navegador solo deja leer la API del INE si esta lo autoriza (CORS); si no, se usan las copias locales fechadas, como cuando el INE no responde. `python r/tools/sync_web.py` copia la interfaz al paquete; `tests/test_r_package.py` y `tests/test_r_parity.py` comprueban la identidad de archivos y la paridad de la validación con `server.py`, y `tests/smoke_webr.py` prueba la versión webR en Chromium.
+**Demo webR para el móvil:** <https://majesus.github.io/mediaINE/>. R 4.5 (webR 0.5.4) se ejecuta dentro del navegador, sin instalar nada; la primera carga descarga unos 20 MB. Se publica a mano con el flujo *Publicar demo webR* (Actions → Run workflow; Pages con origen «GitHub Actions»).
+
+**Limitación y solución.** El navegador solo deja que R lea la API del INE si el INE lo autoriza (CORS), y no lo hace. Por eso, sin más, la demo muestra las copias locales fechadas (los nueve ejemplos y sus comparadores por sexo) y marca de antemano las opciones «sin copia». Hay dos vías para la consulta en directo: la versión de escritorio (`run()`), que no tiene esa restricción, o un **Worker de Cloudflare opcional** (carpeta [`worker/`](worker/README.md)) que añade el permiso CORS solo para las series del catálogo y solo para la página de la demo, sin claves ni secretos en el repositorio. Guía de despliegue en [`worker/README.md`](worker/README.md); con la variable de Actions `MEDIAINE_PROXY_URL` definida, la demo consulta en directo y `?copias` en la dirección vuelve a las copias fechadas.
+
+**Pruebas y mantenimiento.** `python r/tools/sync_web.py` copia la interfaz al paquete; `tests/test_r_package.py` y `tests/test_r_parity.py` comprueban la identidad de archivos y la paridad de la validación con `server.py`; `node tests/test_worker.mjs` prueba el Worker; `tests/smoke_mobile.py`, `tests/smoke_webr.py` y `tests/smoke_webr_proxy.py` prueban en Chromium la versión móvil, la demo webR y la demo con intermediario.
 
 ## Usar mediaINE en Windows
 
@@ -79,7 +85,7 @@ La aplicación no está publicada. Una vez alojada, quien tenga acceso solo nece
 | **Nginx y un proceso Python** | Nginx atiende HTTPS y reenvía las peticiones a la aplicación. Nginx no ejecuta Python. |
 | **Docker** | El contenedor incluido permite verificar la aplicación localmente y preparar el alojamiento. Para un servicio estable, usa un servidor WSGI de producción. |
 | **Solo PHP** | Esta versión no puede ejecutarse tal cual: necesita un proceso Python o un contenedor. |
-| **Solo GitHub Pages** | Puede servir HTML, CSS y JavaScript, pero no la API Python. Una versión adaptada a datos descargados periódicamente con Actions sería viable sin consultas en directo; no está incluida. |
+| **Solo GitHub Pages** | No puede ejecutar la API Python, pero sí la [demo webR](#paquete-de-r-versión-móvil-y-demo-webr), en la que R se ejecuta en el navegador con copias fechadas (y consultas en directo si se configura el [Worker](worker/README.md)). |
 
 <details>
 <summary>Configuración para el equipo técnico</summary>

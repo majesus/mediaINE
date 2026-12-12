@@ -9,6 +9,9 @@
   const HERE = new URL("./", location.href);
   const API = new URL("./api/", location.href).pathname;
   const FILES = ["mediaINE.rds", "extdata/catalog.json", "extdata/presets.json", "extdata/snapshots.json"];
+  // Intermediario CORS opcional (véase worker/). «?copias» lo desactiva y vuelve a las copias fechadas.
+  const PROXY = (script.dataset.proxy || "").replace(/\/+$/, "");
+  const LIVE = !!PROXY && !new URLSearchParams(location.search).has("copias");
   const nativeFetch = window.fetch.bind(window);
   let booting = null, card = null, chip = null, timer = 0, started = 0;
 
@@ -55,11 +58,28 @@
       if (fields && !document.getElementById("webr-note")) {
         const note = el("p", "webr-note");
         note.id = "webr-note";
-        note.append(el("strong", "", "Demo en el navegador."),
-          document.createTextNode(" El INE no permite que una página web lea su API directamente, así que aquí se muestran copias fechadas. Las opciones marcadas «sin copia» solo se pueden consultar en directo con "),
-          el("code", "", "mediaINE::run()"), document.createTextNode(" en R."));
+        note.dataset.live = LIVE ? "si" : "no";
+        note.append(el("strong", "", "Demo en el navegador."));
+        if (LIVE) {
+          note.append(document.createTextNode(" R valida cada consulta con el código del paquete y los datos llegan del INE a través de un intermediario propio, que no guarda nada. "));
+          const off = el("a", "", "Usar solo copias fechadas");
+          off.href = "?copias";
+          note.append(off, document.createTextNode("."));
+        } else {
+          note.append(document.createTextNode(PROXY
+            ? " Se muestran copias fechadas. "
+            : " El INE no permite que una página web lea su API directamente, así que aquí se muestran copias fechadas. "));
+          if (PROXY) {
+            const on = el("a", "", "Consultar en directo");
+            on.href = location.pathname;
+            note.append(on, document.createTextNode(". "));
+          }
+          note.append(document.createTextNode("Las opciones marcadas «sin copia» solo se pueden consultar en directo con "),
+            el("code", "", "mediaINE::run()"), document.createTextNode(" en R."));
+        }
         fields.after(note);
       }
+      if (LIVE) return;
       const has = new Set(Object.keys(snapshots));
       const territory = document.getElementById("territory");
       const group = document.getElementById("category");
@@ -112,6 +132,7 @@
       }
       const text = name => JSON.parse(new TextDecoder().decode(bytes[name]));
       copies(text("extdata/catalog.json"), text("extdata/snapshots.json"));
+      if (LIVE) await webR.evalRVoid("options(mediaINE.api_base = base)", {env: {base: PROXY}});
       const version = await webR.evalRString(`local({
         objs <- readRDS("/mediaINE/mediaINE.rds")
         env <- new.env(parent = globalenv())
@@ -127,7 +148,9 @@
         paste(R.version$major, R.version$minor, sep = ".")
       })`);
       clearInterval(timer); tick();
-      show("Listo · R " + version + " en WebAssembly", "Cada consulta se valida con el código R del paquete mediaINE.", false);
+      show("Listo · R " + version + " en WebAssembly", LIVE
+        ? "Cada consulta en directo se valida con el código R del paquete mediaINE."
+        : "Cada consulta se valida con el código R del paquete mediaINE.", false);
       markEngine("R " + version + " · webR");
       setTimeout(() => card?.classList.add("is-done"), 3500);
       document.documentElement.dataset.webr = "ready";

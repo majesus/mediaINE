@@ -4,13 +4,18 @@
 \alias{build_webr_site}
 \title{Exportar la versión webR de mediaINE}
 \usage{
-build_webr_site(dir, webr_url = WEBR_URL)
+build_webr_site(dir, webr_url = WEBR_URL, proxy_url = NULL)
 }
 \arguments{
 \item{dir}{Carpeta de destino. Se crea si no existe.}
 
 \item{webr_url}{Dirección base de la distribución de webR. Por defecto, la
 versión fijada en el CDN oficial de webR.}
+
+\item{proxy_url}{Dirección opcional de un intermediario CORS propio (por
+ejemplo, el Worker de Cloudflare de la carpeta `worker/` del repositorio). Si se
+indica, la demo consulta al INE a través de él y el usuario puede volver
+a las copias fechadas con `?copias` en la dirección. Debe ser `https`.}
 }
 \value{
 Invisiblemente, la ruta de la carpeta.

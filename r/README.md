@@ -34,16 +34,23 @@ la misma serie y lo avisa; nunca se sustituye por otra serie.
 
 ## Versión webR (móvil, sin instalar nada)
 
-`build_webr_site()` genera la misma interfaz con un puente que resuelve las
-peticiones `api/` ejecutando en el navegador el código R de este paquete
-(webR 0.5.4, R 4.5). La primera carga descarga unos 20 MB.
+`build_webr_site()` genera la misma interfaz con un puente que resuelve las peticiones `api/` ejecutando en el
+navegador el código R de este paquete (webR 0.5.4, R 4.5). La primera carga descarga unos 20 MB. La demo del
+proyecto está en <https://majesus.github.io/mediaINE/> y se publica con el flujo *Publicar demo webR* del repositorio.
 
-**Limitación:** el navegador solo permite que R lea la API del INE si esta
-autoriza el acceso desde otros orígenes (CORS). En las pruebas del proyecto, el
-INE no envía ese permiso; en ese caso, las consultas en directo fallan y se usan
-las copias locales fechadas de los nueve ejemplos y sus comparadores por sexo.
-Las demás series no pueden consultarse en la versión webR; para consultarlas en
-directo, use `run()`.
+**Limitación:** el navegador solo permite que R lea la API del INE si esta autoriza el acceso desde otros orígenes
+(CORS), y no lo hace. Sin más, la demo usa las copias locales fechadas de los nueve ejemplos y sus comparadores
+por sexo, y marca las opciones «sin copia». Dos soluciones: `run()` (versión de escritorio, que consulta cualquier
+serie en directo) o un intermediario CORS propio y opcional, que se pasa con `proxy_url`:
+
+```r
+build_webr_site("_site", proxy_url = "https://mediaine.usuario.workers.dev")
+```
+
+El Worker de Cloudflare está en [`worker/`](../worker/README.md) (solo series del catálogo, solo la página de la
+demo como origen, sin claves). Con él, la consulta viaja por el intermediario pero la procedencia que se muestra
+sigue siendo la URL oficial del INE, y `?copias` en la dirección vuelve a las copias fechadas. El aviso legal
+declara el intermediario cuando está activo.
 
 ## Mantenimiento
 

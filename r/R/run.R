@@ -16,7 +16,9 @@
 #' @param block Si es `TRUE`, mantiene el servidor hasta que se interrumpa
 #'   (Ctrl+C o Esc). Si es `FALSE`, devuelve el servidor de 'httpuv' para
 #'   detenerlo con [httpuv::stopServer()].
+#' @param proxy_url Intermediario CORS opcional para `mode = "webr"` (véase [build_webr_site()]).
 #' @param webr_url Dirección base de la distribución de webR (solo `mode = "webr"`).
+#' @param proxy_url Intermediario CORS opcional para `mode = "webr"` (véase [build_webr_site()]).
 #' @return Invisiblemente, el servidor de 'httpuv'.
 #' @examples
 #' if (interactive()) {
@@ -24,7 +26,7 @@
 #' }
 #' @export
 run <- function(host = "127.0.0.1", port = NULL, launch.browser = interactive(),
-                mode = c("server", "webr"), block = TRUE, webr_url = WEBR_URL) {
+                mode = c("server", "webr"), block = TRUE, webr_url = WEBR_URL, proxy_url = NULL) {
   mode <- match.arg(mode)
   if (!requireNamespace("httpuv", quietly = TRUE))
     stop("Instale el paquete 'httpuv' para abrir la consola: install.packages(\"httpuv\").", call. = FALSE)
@@ -39,7 +41,7 @@ run <- function(host = "127.0.0.1", port = NULL, launch.browser = interactive(),
       httpuv_response(req, res, CSP)
     })
   } else {
-    site <- build_webr_site(tempfile("mediaINE-webr-"), webr_url = webr_url)
+    site <- build_webr_site(tempfile("mediaINE-webr-"), webr_url = webr_url, proxy_url = proxy_url)
     list(call = function(req) static_handle(site, req))
   }
   server <- httpuv::startServer(host, as.integer(port), app)
