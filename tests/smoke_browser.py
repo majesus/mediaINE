@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         assert page.locator("#mode").text_content() == "INE · Copia local"
         expect(page.locator("#descriptive-title")).to_have_text("Cambios y brechas")
         expect(page.locator("#descriptive-caption")).to_contain_text("Mismo trimestre")
-        expect(page.locator("#descriptive-warning")).to_contain_text("no constan como definitivos")
+        expect(page.locator("#descriptive-warning")).to_contain_text("no definitivo")
         assert not queries
         expect(page.locator("#territory option")).to_have_count(20)
         expect(page.locator("#category input")).to_have_count(3)

@@ -132,7 +132,7 @@ class Tests(unittest.TestCase):
         self.assertNotIn("points", json.loads(body))
 
     def test_entry_point_assets_and_http_methods(self):
-        for path in ("/", "/app.js", "/styles.css", "/api/catalog"):
+        for path in ("/", "/app.js", "/legal.js", "/styles.css", "/api/catalog"):
             self.assertEqual(call(path)[0], "200 OK")
         self.assertEqual(call("/", method="HEAD")[2], b"")
         self.assertEqual(call("/", method="POST")[0], "405 Method Not Allowed")
