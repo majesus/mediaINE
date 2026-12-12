@@ -47,6 +47,8 @@ run <- function(host = "127.0.0.1", port = NULL, launch.browser = interactive(),
   address <- sprintf("http://%s:%d/", shown, as.integer(port))
   message("mediaINE (", if (mode == "server") "R en este equipo" else "R en el navegador con webR",
           "): ", address)
+  if (host %in% c("0.0.0.0", "::"))
+    message("Desde otro dispositivo de la misma red, use la IP de este equipo con el puerto ", as.integer(port), ".")
   if (launch.browser) utils::browseURL(address)
   if (!block) return(invisible(server))
   on.exit(httpuv::stopServer(server), add = TRUE)
