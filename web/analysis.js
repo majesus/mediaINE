@@ -27,7 +27,7 @@ const descriptiveAnalysis = (() => {
     const latest=x=>{const p=[...pts].reverse().find(q=>q.value===x); return {period:p.period,value:x};};
     const equal=vals.filter(x=>x===v).length-1;
     const position=max===min?"constante":v===max?(equal?"maximo_empatado":"maximo"):v===min?(equal?"minimo_empatado":"minimo"):"intermedio";
-    return {n:pts.length,first_period:pts[0].period,last_period:cur.period,max:latest(max),min:latest(min),
+    return {non_definitive:pts.some(p=>p.status_code!==1),n:pts.length,first_period:pts[0].period,last_period:cur.period,max:latest(max),min:latest(min),
       rank_desc:vals.filter(x=>x>v).length+1,ties:equal,position};
   }
   // Tasa media anual equivalente: 100 × ((final / inicial)^(4 / trimestres) − 1). Exige al menos un año.
@@ -36,7 +36,7 @@ const descriptiveAnalysis = (() => {
     const cur=pts.find(p=>p.order===end.order), first=pts[0];
     if (!cur || !first || cur.order-first.order<4 || !(first.value>0) || cur.value<0) return null;
     const quarters=cur.order-first.order;
-    return {from_period:first.period,to_period:cur.period,quarters,
+    return {non_definitive:first.status_code!==1 || cur.status_code!==1,from_period:first.period,to_period:cur.period,quarters,
       annualized_percent:n(100*((cur.value/first.value)**(4/quarters)-1))};
   }
   function compute(kind, series, timeline) {
@@ -68,11 +68,21 @@ const descriptiveAnalysis = (() => {
       }
     }
     const observed=rows.flatMap(row=>[row.current,row.reference]).filter(Boolean);
-    return {version:2,kind,territory:series[0].territory,table:series[0].table,
+    const recent=observed.some(p=>p.status_code!==1);
+    return {version:3,kind,territory:series[0].territory,table:series[0].table,
       current_period:end.period,reference_period:label(policy.frequency,prev),
       comparison:policy.comparison,method:policy.method,rows,gap,
-      non_definitive:observed.some(p=>p.status_code!==1),inference:"descriptiva"};
+      comparison_non_definitive:recent,
+      non_definitive:recent || rows.some(r=>r.window?.non_definitive || r.growth?.non_definitive),inference:"descriptiva"};
   }
-  return {compute};
+  function coverage(series, timeline, requested) {
+    const valid=series.map(s=>new Set(s.points.filter(usable).map(p=>p.order)));
+    const common=timeline.filter(p=>valid.length && valid.every(set=>set.has(p.order)));
+    return {requested_periods:requested,visible_periods:timeline.length,common_periods:common.length,
+      last_common_period:common.at(-1)?.period ?? null,
+      series:series.map((s,i)=>({series:s.series,category:s.category,
+        valid:timeline.filter(p=>valid[i].has(p.order)).length}))};
+  }
+  return {compute,coverage};
 })();
 if (typeof module !== "undefined") module.exports=descriptiveAnalysis;

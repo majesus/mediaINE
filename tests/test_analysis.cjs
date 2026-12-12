@@ -74,3 +74,22 @@ assert.equal(d.rows[0].change,Number((0.1-(-0.6)).toFixed(10)));
 assert.equal(d.rows[0].window.position,"intermedio");
 assert.match(d.method,/No es la inflación interanual/);
 console.log("PASS: IPC variación mensual");
+
+
+const interior=mk([10,7,6,5]);
+interior.points[0].status_code=2;
+const stats=apply("paro",[interior]);
+assert.equal(stats.non_definitive,true);
+assert.equal(stats.comparison_non_definitive,false);
+assert.equal(stats.rows[0].window.non_definitive,true);
+interior.points[0].value=null;
+assert.equal(apply("paro",[interior]).non_definitive,false);
+const origin=structuredClone(dbl);
+origin.points[0].status_code=2;
+origin.points.push({order:108,period:"c",value:210,status_code:1});
+assert.ok(apply("poblacion",[origin]).rows[0].growth.non_definitive);
+const pair=[mk([1,2,3,4]),mk([1,2,3,null])];
+const coverage=require("../web/analysis.js").coverage(pair,timeline(pair),4);
+assert.equal(coverage.common_periods,3);
+assert.equal(coverage.last_common_period,"2002");
+assert.deepEqual(coverage.series.map(x=>x.valid),[4,3]);

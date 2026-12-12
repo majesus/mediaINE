@@ -96,7 +96,7 @@ function changed() {
   resetResult(specs().length ? "Preparando la consulta…" : "Marca al menos una opción para ver resultados.");
   if (specs().length) pending=setTimeout(loadSeries,160);
 }
-function choose(card, fetchIfMissing=false) {
+function choose(card, fetchIfMissing=false, count="12") {
   selected = card.entry;
   view = "series";
   $("category-menu").open = false;
@@ -116,7 +116,7 @@ function choose(card, fetchIfMissing=false) {
   if (sibling) $("switch-measure").textContent = selected.sibling.label;
   $("territory").value = card.spec.territory;
   categories([card.spec.category]);
-  $("count").value = "12";
+  $("count").value = count;
   for (const o of $("count").options) {
     const period = { mensual: "meses publicados", trimestral: "trimestres publicados", anual: "años publicados" };
     o.text = "Últimos " + o.value + " " + period[selected.frequency];
@@ -165,7 +165,10 @@ function matchingSeries(value) {
   // «Precio de la vivienda» no es el grupo Vivienda del IPC.
   const realEstate=/(?:precio[s]? (?:de (?:la )?)?vivienda|precio[s]? (?:de )?(?:los )?pisos|hipoteca[s]?|alquiler(?:es)?)/.test(plain(value))
     && !tokens.includes("ipc") && !tokens.includes("inflacion");
+  // La frecuencia de publicación no determina el periodo de referencia.
+  const monthly=tokens.includes("mensual") && !tokens.includes("interanual");
   return searchIndex.filter(row=>!(realEstate&&isIpc(row.entry.id))
+    && !(monthly && row.entry.id==="ipc")
     && tokens.every(t=>row.tokens.some(w=>w.startsWith(t))));
 }
 function closeCatalog() {
@@ -185,6 +188,13 @@ function showCatalog() {
   const n=suggestions.length;
   $("matches").textContent=n ? (n===1?"1 coincidencia":n+heading) + " en mediaINE." :
     "No hay coincidencias en mediaINE. Puedes buscar esa consulta en INEbase.";
+  if (!n) {
+    const query=words($("search").value);
+    if (query.includes("paro") && query.includes("juvenil"))
+      $("matches").textContent="La tasa de paro disponible abarca todas las edades. Consulta INEbase para buscar paro juvenil.";
+    else if (query.includes("poblacion"))
+      $("matches").textContent="Sin coincidencias. La población se ofrece para España, comunidades autónomas, Ceuta y Melilla. Para provincias o municipios, consulta INEbase.";
+  }
   $("matches").hidden=false;
   $("search").setAttribute("aria-expanded",String(n>0));
   $("catalog-options").hidden=!n;
@@ -196,8 +206,10 @@ function showCatalog() {
     if (i===0||row.entry.id!==suggestions[i-1].entry.id) {
       const group=el("div","");
       group.setAttribute("role","group");
-      group.setAttribute("aria-label",row.entry.group||row.entry.theme);
-      const label=el("div",row.entry.group||row.entry.theme);
+      const title=row.entry.id==="ipc"?"IPC interanual · frente al mismo mes del año anterior":
+        row.entry.id==="ipc-mensual"?"IPC mensual · frente al mes anterior":row.entry.group||row.entry.theme;
+      group.setAttribute("aria-label",title);
+      const label=el("div",title);
       label.className="catalog-group-label";
       label.setAttribute("aria-hidden","true");
       group.append(label);
@@ -337,12 +349,22 @@ function describeChanges(data) {
   const notices=["Diferencias descriptivas, sin contraste de significación."];
   if(kind==="paro") notices.push("La EPA es una encuesta: sus cifras tienen error de muestreo, que el INE publica aparte y esta aplicación no incorpora. Una variación pequeña puede no reflejar un cambio real.");
   const absent=rows.filter(r=>!r.current);
-  if(isIpc(kind)&&absent.length&&absent.length<rows.length) notices.push("Para "+PL(data.current_period,fq)+" el INE solo ha publicado "+
-    rows.filter(r=>r.current).map(r=>r.label).join(", ")+" (dato de avance). El resto de series se incorporará después, por lo que aún no hay comparación completa.");
+  if(isIpc(kind)&&absent.length) {
+    for (const row of absent) {
+      const p=result.items.find(s=>s.series===row.id).points.find(p=>p.period===data.current_period);
+      notices.push(row.label+" · "+PL(data.current_period,fq)+". "+(p?.status || "Sin observación disponible")+".");
+    }
+    const advances=rows.filter(r=>r.current?.status_code===3);
+    if (advances.length) notices.push("Avance del INE para "+advances.map(r=>r.label).join(", ")+".");
+  }
   else if(shown.some(r=>r.change===null)) notices.push(kind==="poblacion"&&result.items[0].requested_periods===4?
     "Para comparar con el mismo trimestre de hace un año, selecciona al menos 8 trimestres.":
     "Falta al menos una observación para los periodos comparados.");
-  if(data.non_definitive) notices.push("El análisis incluye datos que no constan como definitivos en el INE.");
+  if(data.comparison_non_definitive) notices.push("Hay datos no definitivos o de estado desconocido en los periodos de referencia o actual.");
+  for (const row of rows) {
+    if (row.window?.non_definitive) notices.push(row.label+" · La posición y los extremos del intervalo incluyen datos que no constan como definitivos.");
+    if (row.growth?.non_definitive) notices.push(row.label+" · El crecimiento anual equivalente usa al menos un extremo que no consta como definitivo.");
+  }
   if(kind==="poblacion"&&rows.some(r=>r.change!==null&&r.relative===null)) notices.push("No se calcula un porcentaje sobre una población inicial igual a cero.");
   $("descriptive-warning").textContent=notices.join(" ");
   $("descriptive-warning").hidden=!notices.length;
@@ -390,6 +412,8 @@ function clearTerritorial() {
   if (territorialCtl) territorialCtl.abort();
   territorialCtl = null;
   lastComparison = null;
+  $("cancel-territory").hidden=true;
+  $("revision").hidden=true;
   $("territorial").hidden = true;
   for (const id of ["territorial-plain","territorial-table","territorial-notes","territorial-method"]) $(id).hidden = true;
   $("territorial-status").textContent = "";
@@ -413,6 +437,10 @@ async function compareTerritories() {
   const ctl = new AbortController();
   if (territorialCtl) territorialCtl.abort();
   territorialCtl = ctl;
+  lastComparison=null;
+  citation(result.items,result.mode);
+  $("revision").hidden=true;
+  $("cancel-territory").hidden=false;
   $("compare-territory").disabled = true;
   for (const id of ["territorial-plain","territorial-table","territorial-notes","territorial-method"]) $(id).hidden = true;
   const entries = [];
@@ -425,19 +453,21 @@ async function compareTerritories() {
       const spec = list[i+j];
       if (outcome.status === "fulfilled") {
         const point = outcome.value.points.find(p => p.order === end.order) || null;
-        entries.push({territory:spec.territory,series:spec.code,point,extracted_at:outcome.value.extracted_at,
+        entries.push({territory:spec.territory,series:spec.code,point,extracted_at:outcome.value.extracted_at,api_url:outcome.value.api_url,
           error:point ? undefined : "Sin observación en "+PL(end.period,item.frequency)});
       } else entries.push({territory:spec.territory,series:spec.code,point:null,error:outcome.reason?.message||"No se pudo consultar"});
     });
   }
   territorialCtl = null;
   $("compare-territory").disabled = false;
+  $("cancel-territory").hidden=true;
   $("compare-territory").textContent = "Actualizar comparación";
   const data = territorialComparison.compute(kind, entries, item.territory);
   if (!data.rows.some(r => r.value !== null)) {
     $("territorial-status").textContent = "No se pudo obtener la comparación. Reinténtalo más tarde.";
     return;
   }
+  Object.assign(data,territorialComparison.reconcile(item,end,entries));
   renderTerritorial(data, item, end, entries);
 }
 function renderTerritorial(data, item, end, entries) {
@@ -448,6 +478,17 @@ function renderTerritorial(data, item, end, entries) {
   const level = data.kind === "paro" ? p2 : v => fmt.format(v);
   const days = [...new Set(entries.map(e => e.extracted_at).filter(Boolean).map(d => d.slice(0,10)))].sort();
   $("territorial-status").textContent = "Comparación calculada con consulta en directo"+(days.length ? " · "+days.join(" / ")+" (UTC)" : "")+".";
+  const reconciliation=data.reconciliation;
+  const describe=p=> (p.value==null?"Sin valor":level(p.value))+" ("+p.status+")";
+  const changed=reconciliation.discrepancy;
+  $("revision").hidden=reconciliation.comparable && !changed;
+  $("revision-text").textContent=changed ?
+    T2(item.territory)+" · "+period+". La ficha muestra "+describe(reconciliation.original)+
+      " y la consulta en directo muestra "+describe(reconciliation.live)+". La comparación usa el dato en directo." :
+    "No se ha podido cotejar la cifra seleccionada con la ficha para "+period+".";
+  $("cite-text").textContent+=" Comparación territorial de "+item.category+" en "+period+
+    ", consulta en directo del "+days.join(" / ")+" (UTC)."+
+    (changed?" Las cifras o estados difieren entre la ficha y la comparación.":!reconciliation.comparable?" Dato seleccionado sin cotejar.":"");
   $("territorial-value-head").textContent = config.value;
   $("territorial-extra-head").textContent = config.extra;
   $("territorial-caption").textContent = item.indicator+" · "+item.category+" · "+period+" · Posición: "+config.rank;
@@ -459,6 +500,9 @@ function renderTerritorial(data, item, end, entries) {
     const th = el("th", name); th.scope = "row";
     const cells = [el("td", pos), th, el("td", value), el("td", extra), el("td", status || "—")];
     cells[0].className = "num"; cells[2].className = "num"; cells[3].className = "num";
+    const mobileStatus=el("span",status || "—");
+    mobileStatus.className="regional-status";
+    cells[2].append(mobileStatus);
     tr.append(cells[0], cells[1], cells[2], cells[3], cells[4]);
     return tr;
   };
@@ -480,8 +524,9 @@ function renderTerritorial(data, item, end, entries) {
     if (data.kind === "poblacion" && mine.share !== null)
       sentences.push(T2(item.territory)+" reúne el "+p2(mine.share)+" de la población de España en "+period+".");
     if (mine.rank !== null) sentences.push("Ocupa la posición "+mine.rank+" de "+data.ranked+" ("+config.rank+").");
-  } else if (item.territory === "España") sentences.push("Territorio seleccionado: España. La tabla ordena las 19 unidades en "+period+" ("+config.rank+").");
-  if (!data.complete) sentences.push("No se calcula la posición porque falta algún territorio.");
+  } else if (item.territory === "España") sentences.push("Territorio seleccionado: España. La tabla muestra los territorios en "+period+" ("+config.rank+").");
+  if (!data.universe_valid) sentences.push("Sin posiciones. Se requieren las 19 unidades territoriales sin duplicados.");
+  else if (!data.complete) sentences.push("No se calcula la posición porque falta algún territorio.");
   $("territorial-summary").textContent = sentences.join(" ");
   $("territorial-plain").hidden = !sentences.length;
   const notes = [];
@@ -557,7 +602,22 @@ function render(datasets, mode, count, message="") {
   headlineDelta(items);
   setupTerritorial();
   citation(items,mode);
-  const summary=timeline.length?timeline.length+" de "+count+" periodos · "+items.length+(multi?" series.":" serie."):"No hay observaciones en la respuesta.";
+  const coverage=result.coverage=descriptiveAnalysis.coverage(items,timeline,count);
+  const common=coverage.last_common_period;
+  const partial=multi && coverage.common_periods<timeline.length;
+  $("common").hidden=!partial || !common;
+  $("common").open=false;
+  if (partial && common) {
+    $("common-label").textContent="Comparar en "+PL(common,items[0].frequency)+" · último periodo común";
+    $("common-values").replaceChildren(...items.map(s=>{
+      const p=s.points.find(p=>p.period===common);
+      return el("li",s.category+" · "+unitString(p.value,s.unit)+" · "+p.status);
+    }));
+  }
+  const summary=partial ? timeline.length+" periodos visibles de "+count+" solicitados. "+
+    coverage.common_periods+" con datos de todas las series. "+
+    coverage.series.map(s=>s.category+" ("+s.valid+"/"+timeline.length+")").join(" · ")+"."
+    : timeline.length?timeline.length+" de "+count+" periodos · "+items.length+(multi?" series.":" serie."):"No hay observaciones en la respuesta.";
   status(message ? message+" "+summary : summary);
 }
 function showSnapshots(picked,count,message) {
@@ -677,10 +737,23 @@ $("switch-measure").addEventListener("click",()=>{
   const sibling=selected?.sibling && catalog.find(e=>e.id===selected.sibling.id);
   if (!sibling) return;
   const keep=[...marked], first=sibling.series.find(s=>s.category===keep[0]) || sibling.series[0];
-  choose({entry:sibling,spec:first},false);
+  choose({entry:sibling,spec:first},false,$("count").value);
   categories(keep);
   changed();
-  $("results").focus({preventScroll:true});
+  $("switch-measure").focus({preventScroll:true});
+});
+$("cancel-territory").addEventListener("click",()=>{
+  if (!territorialCtl) return;
+  territorialCtl.abort();
+  territorialCtl=null;
+  $("cancel-territory").hidden=true;
+  $("territorial-status").textContent="Comparación cancelada. Se mantiene la ficha.";
+  $("compare-territory").disabled=false;
+  $("compare-territory").focus();
+});
+$("refresh-file").addEventListener("click",()=>{
+  $("results").focus();
+  void loadSeries();
 });
 $("compare-territory").addEventListener("click",()=>{ void compareTerritories(); });
 $("copy-cite").addEventListener("click",async()=>{
@@ -693,7 +766,7 @@ $("json").addEventListener("click", () => {
   if(!result) return;
   const data=result.items.length===1 ? {...result.items[0],representation:result.representation} :
     {series:result.items,representation:result.representation,source_mode:result.mode,periods:result.timeline.map(p=>p.period)};
-  download("json", "application/json", JSON.stringify({...data,descriptive_analysis:result.analysis,...(lastComparison&&!$("territorial-table").hidden?{territorial_comparison:lastComparison}:{})},null,2) + "\n");
+  download("json", "application/json", JSON.stringify({...data,coverage:result.coverage,descriptive_analysis:result.analysis,...(lastComparison&&!$("territorial-table").hidden?{territorial_comparison:lastComparison}:{})},null,2) + "\n");
 });
 $("svg-download").addEventListener("click",()=>{
   if (!result) return;
