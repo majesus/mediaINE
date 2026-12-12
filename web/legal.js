@@ -12,7 +12,11 @@
     document.documentElement.classList.add("legal-open");
     closer.focus();
   };
-  const close = () => { if (dialog.open) dialog.close(); };
+  const close = () => {
+    if (dialog.open) dialog.close();
+    // El evento «close» es asíncrono: se libera el desplazamiento de inmediato.
+    document.documentElement.classList.remove("legal-open");
+  };
   opener.addEventListener("click", open);
   closer.addEventListener("click", close);
   dialog.addEventListener("close", () => {

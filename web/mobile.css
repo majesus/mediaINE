@@ -1,0 +1,115 @@
+/* mediaINE · versión móvil (hasta 720 px). Se carga con media="(max-width:720px)".
+   Misma interfaz y mismas funciones que la versión de escritorio; cambia la composición:
+   barra superior fija, secciones a sangre, ejemplos como índice numerado,
+   navegación inferior por pasos y aviso legal como hoja inferior.
+   Lenguaje visual de mediaESS y mediaPLS: crema, negro, rojo, Bebas Neue e Inter. */
+:root{--bar:58px;--nav:64px;--safe-b:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-size:15px;-webkit-tap-highlight-color:transparent}
+.wrap{padding:0 16px calc(var(--nav) + var(--safe-b) + 18px)}
+button,a,summary,select,label{touch-action:manipulation}
+
+/* Barra superior */
+.masthead{position:sticky;top:0;z-index:30;margin:0 -16px;padding:12px 16px 10px;align-items:center;
+  background:rgba(245,240,232,.94);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.brand-mark{font-size:30px}
+.masthead-text{font-size:9px;line-height:1.35;letter-spacing:.14em}
+
+/* Portada */
+.eyebrow{margin:26px 0 4px;font-size:10.5px;letter-spacing:.16em}
+h1{font-size:clamp(58px,18vw,84px);line-height:.86;letter-spacing:.005em;max-width:7.5ch}
+.sub{font-size:16px;line-height:1.5;margin:14px 0 26px;color:#2b2b2b}
+
+/* Secciones a sangre con filete superior */
+.panel{margin:0 -16px;padding:20px 16px 22px;border-left:0;border-right:0;box-shadow:none}
+.layout{display:block;margin-top:0}
+.layout>.panel{margin-top:14px}
+.panel h2,.panelhead h2{font-size:11px;letter-spacing:.14em}
+.panelhead{margin-bottom:12px}
+#topics,#filters,#results{scroll-margin-top:calc(var(--bar) + 14px)}
+
+/* Controles táctiles: 16 px evita el zoom automático de iOS */
+input,select,.filter-menu summary{font-size:16px}
+button,select,input[type=search]{min-height:48px}
+input[type=search]{padding:10px 12px}
+select{padding:10px 10px;background-color:var(--cream)}
+.search-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.catalog-search{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.catalog-search button{font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding-inline:12px}
+#catalog-options{max-height:min(420px,56vh)}
+.catalog-option{padding:12px 14px;min-height:56px}
+button:active:not(:disabled){transform:translateY(1px)}
+button:hover:not(:disabled){background:var(--cream);color:inherit}
+.primary:hover:not(:disabled),.primary{background:var(--accent-dark);color:#fff}
+
+/* Ejemplos: índice editorial numerado */
+.example-label{margin-top:22px;padding-top:14px;font-size:11px}
+.choices{counter-reset:ejemplo;display:grid;grid-template-columns:1fr;gap:0;margin-top:10px;border-top:2px solid var(--dark)}
+.choice{counter-increment:ejemplo;position:relative;min-height:76px;padding:14px 34px 14px 58px;border:0;border-bottom:1px solid var(--border);
+  background:transparent;font-size:15.5px;font-weight:600;line-height:1.3;transition:background .15s}
+.choice::before{content:counter(ejemplo,decimal-leading-zero);position:absolute;left:0;top:12px;width:46px;
+  font:400 34px/1 var(--display);color:var(--accent);letter-spacing:.01em}
+.choice::after{content:"\2192";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-weight:400;color:var(--slate)}
+.choice small{font-size:9.5px;letter-spacing:.13em;margin-bottom:4px}
+.choice[aria-pressed=true]{padding-left:68px;border-left:0;background:var(--dark);color:#fff;box-shadow:inset 5px 0 var(--accent)}
+.choice[aria-pressed=true]::before{left:14px;color:#fff}
+.choice[aria-pressed=true]::after{right:12px;color:#fff;content:"\2713"}
+
+/* Configuración */
+legend{font:400 32px/1 var(--display);letter-spacing:.01em;margin-bottom:6px}
+fieldset label,.filter-label{font-size:10px;margin:14px 0 5px;letter-spacing:.13em}
+#category{max-height:min(320px,46vh)}
+#category label{min-height:46px;font-size:15px}
+#category input{width:20px;height:20px;flex-basis:20px}
+.actions{gap:8px}
+.settings .actions .primary{flex:1 1 100%}
+.measure-switch button{width:100%;min-height:44px}
+.settings details{margin-top:18px}
+
+/* Resultado */
+.headline{margin:0 -16px;padding:18px 16px 16px;border-left:0;box-shadow:inset 6px 0 var(--accent)}
+#latest{font-size:clamp(32px,9.4vw,46px);line-height:.98;margin-top:8px}
+#scope{font-size:13.5px;opacity:.9}
+.delta{font-size:13px}
+figure{margin:16px 0}
+.figure-foot{flex-direction:column;align-items:stretch}
+#svg-download{width:100%}
+.descriptive{margin:20px -16px;padding:16px;border-left:0;border-right:0}
+.actions button{flex:1 1 calc(50% - 8px);min-height:48px}
+.cite{margin-inline:0}
+.cite button{width:100%}
+table{font-size:13.5px}
+.to-filters{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* Navegación inferior por pasos */
+.mnav{display:grid;position:fixed;z-index:40;left:0;right:0;bottom:0;grid-template-columns:repeat(3,minmax(0,1fr));
+  padding:0 max(8px,env(safe-area-inset-left)) var(--safe-b) max(8px,env(safe-area-inset-right));
+  background:rgba(250,249,246,.96);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);
+  border-top:2px solid var(--dark);box-shadow:0 -8px 24px rgba(26,26,26,.07);transition:transform .2s ease}
+.mnav.is-hidden{transform:translateY(110%)}
+.mnav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--nav);
+  color:var(--slate);text-decoration:none;border-top:3px solid transparent;margin-top:-2px}
+.mnav b{font:400 24px/1 var(--display);letter-spacing:.02em;color:var(--dark)}
+.mnav span{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.mnav a[aria-current]{border-top-color:var(--accent);color:var(--accent-dark)}
+.mnav a[aria-current] b{color:var(--accent)}
+.mnav a[data-ready]::after{content:"";position:absolute;top:10px;left:calc(50% + 16px);width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.mnav a:focus-visible{outline-offset:-4px}
+
+/* Pie */
+.site-footer{margin-top:30px;padding-top:18px}
+.footer-brand{font-size:28px}
+.footer-meta{flex-direction:column;align-items:flex-start;gap:6px}
+.footer-link{min-height:44px;font-size:10.5px}
+
+/* Aviso legal como hoja inferior */
+.legal{width:100%;max-width:100%;max-height:min(90dvh,760px);margin:auto 0 0;padding-bottom:var(--safe-b);box-shadow:0 -18px 48px rgba(0,0,0,.3)}
+.legal[open]{animation:sheet-up .26s cubic-bezier(.2,.8,.2,1)}
+.legal-head{padding:22px 58px 12px 18px}
+.legal-head::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;background:rgba(26,26,26,.22)}
+.legal-close{top:12px}
+.legal-body{padding:4px 18px 26px;font-size:15px}
+@keyframes sheet-up{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.legal[open]{animation:none}.mnav{transition:none}}
+@media print{.mnav{display:none!important}.masthead{position:static}}
