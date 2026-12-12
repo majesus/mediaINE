@@ -1,0 +1,21 @@
+bibentry(
+  bibtype = "Manual",
+  title = "{mediaINE}: Guided and Traceable Queries of Official Statistics from Spain's {INE}",
+  author = person("Manuel Jesús", "Sánchez Franco"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/majesus/mediaINE",
+  textVersion = paste0(
+    "Sánchez Franco, M. J. (2026). mediaINE: Guided and Traceable Queries of ",
+    "Official Statistics from Spain's INE. R package version ", meta$Version, ". ",
+    "https://github.com/majesus/mediaINE")
+)
+
+bibentry(
+  bibtype = "Misc",
+  title = "INEbase. Estadísticas oficiales de España",
+  author = person("Instituto Nacional de Estadística"),
+  year = "2026",
+  url = "https://www.ine.es/",
+  note = "Datos reutilizados con licencia CC BY 4.0. Fuente: Sitio web del INE."
+)

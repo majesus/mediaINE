@@ -179,3 +179,4 @@ html.legal-open{overflow:hidden}
 #legal-intro{margin-top:10px;color:var(--slate)}
 @media(max-width:720px){.site-footer{grid-template-columns:1fr;gap:6px}.footer-brand{grid-row:auto}.footer-meta{gap:2px 14px}.legal-head{padding:14px 54px 10px 16px}.legal-body{padding:4px 16px 18px}}
 @media print{.site-footer{border-top-color:#000;color:#000}}
+.mnav{display:none}

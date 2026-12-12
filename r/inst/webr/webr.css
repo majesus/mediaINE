@@ -1,0 +1,20 @@
+/* Versión webR de mediaINE: aviso de arranque de R y distintivo del motor. */
+.engine-chip{align-self:center;margin-right:auto;margin-left:10px;padding:3px 7px;border:1px solid var(--dark);font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;background:var(--white)}
+.webr-card{position:fixed;z-index:50;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:min(400px,calc(100% - 32px));display:grid;gap:6px;padding:12px 40px 12px 14px;background:var(--cream);border:1px solid var(--dark);border-top:4px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.18);transition:opacity .25s,transform .25s}
+.webr-card.is-done{opacity:0;transform:translateY(12px);pointer-events:none}
+.webr-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.webr-kicker{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-dark)}
+.webr-time{font-size:12px;font-variant-numeric:tabular-nums;color:var(--slate)}
+.webr-phase{font:400 24px/1.05 var(--display);letter-spacing:.01em}
+.webr-text{margin:0;font-size:13px;line-height:1.45;color:var(--slate)}
+.webr-bar{width:100%;height:5px;accent-color:var(--accent)}
+.webr-close{position:absolute;top:6px;right:6px;min-height:32px;width:32px;padding:0;border:0;background:none;font-size:22px;font-weight:400;line-height:1}
+.webr-close:hover:not(:disabled){background:none;color:var(--accent)}
+@media(max-width:720px){
+  .webr-card{left:12px;right:12px;width:auto;bottom:calc(var(--nav,64px) + env(safe-area-inset-bottom,0px) + 10px)}
+  .engine-chip{font-size:8.5px;padding:3px 6px;margin-left:8px}
+  .masthead-text{display:none}
+}
+@media(max-width:360px){.engine-chip{display:none}}
+@media(prefers-reduced-motion:reduce){.webr-card{transition:none}}
+@media print{.webr-card,.engine-chip{display:none!important}}

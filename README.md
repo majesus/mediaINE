@@ -46,6 +46,19 @@ Si las fechas difieren, la consola indica cuántas tienen datos válidos para to
 
 La comparación territorial consulta de nuevo las series. Puedes cancelarla sin perder la ficha. Si cambia un valor o estado, revisa el aviso antes de citarlo y actualiza la ficha si lo necesitas. En el JSON, `territorial_comparison.sources` conserva la procedencia y `reconciliation` distingue coincidencias, discrepancias y casos sin cotejo posible. La clasificación requiere las 19 unidades únicas con valores válidos. La referencia nacional se verifica por separado.
 
+## Paquete de R, versión móvil y webR
+
+La carpeta [`r/`](r/README.md) contiene el paquete de R **mediaINE**, preparado para CRAN (no enviado). Distribuye la misma interfaz que `web/`, byte a byte, con versión de escritorio y versión móvil: por debajo de 720 px se aplican `mobile.css` y `mobile.js` (barra superior fija, ejemplos como índice numerado, navegación inferior por pasos y aviso legal como hoja inferior). La web y el paquete comparten esos archivos, así que no hay diferencias entre ellos.
+
+```r
+install.packages("r", repos = NULL, type = "source")  # desde la raíz del repositorio
+mediaINE::run()                # R consulta y valida la API del INE (necesita httpuv)
+mediaINE::run(mode = "webr")   # R se ejecuta en el navegador con webR
+mediaINE::ine_series("IPC290750", n = 12)  # data.frame con procedencia
+```
+
+En la versión webR, el navegador solo deja leer la API del INE si esta lo autoriza (CORS); si no, se usan las copias locales fechadas, como cuando el INE no responde. `python r/tools/sync_web.py` copia la interfaz al paquete; `tests/test_r_package.py` y `tests/test_r_parity.py` comprueban la identidad de archivos y la paridad de la validación con `server.py`, y `tests/smoke_webr.py` prueba la versión webR en Chromium.
+
 ## Usar mediaINE en Windows
 
 1. Instala [Python 3.11 o posterior](https://www.python.org/downloads/windows/) si todavía no lo tienes.

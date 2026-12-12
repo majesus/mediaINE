@@ -1,0 +1,28 @@
+Package: mediaINE
+Type: Package
+Title: Guided and Traceable Queries of Official Statistics from Spain's INE
+Version: 0.1.0
+Authors@R: c(
+    person("Manuel Jesús", "Sánchez Franco", role = c("aut", "cre", "cph"),
+           email = "majesus@us.es"))
+Description: Explore a curated catalogue of official series published by
+    the Spanish Statistical Office (Instituto Nacional de Estadística, INE)
+    through its public 'Tempus' web service <https://www.ine.es/dyngs/DAB/es/index.htm?cid=1100>:
+    resident population, unemployment rate and consumer price index. Each
+    response is validated against the series identity, unit and scale before
+    use; periods, statistical secrecy and data status are kept as published.
+    The package offers a programmatic interface that returns data frames with
+    their provenance, and a local web console (desktop and mobile layouts)
+    served with 'httpuv'. It can also export a static version that runs R in
+    the browser through 'webR'. The package is independent and not endorsed by
+    the INE; data are reused under the CC BY 4.0 licence.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: es
+Depends: R (>= 4.1.0)
+Imports: utils
+Suggests: httpuv (>= 1.6.0), testthat (>= 3.0.0)
+URL: https://github.com/majesus/mediaINE
+BugReports: https://github.com/majesus/mediaINE/issues
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1
