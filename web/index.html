@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=10"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=2"></script><script defer src="./analysis.js?v=4"></script><script defer src="./compare.js?v=2"></script><script defer src="./app.js?v=10"></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=11"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=2"></script><script defer src="./analysis.js?v=4"></script><script defer src="./compare.js?v=2"></script><script defer src="./app.js?v=10"></script><script defer src="./legal.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -113,7 +113,33 @@
       </section>
     </div>
   </main>
-  <footer><span>mediaINE · Consulta independiente de estadísticas oficiales</span><span>Fuente: Instituto Nacional de Estadística · No patrocinada por el INE</span></footer>
+  <footer class="site-footer">
+    <p class="footer-brand">mediaINE<span>.</span></p>
+    <p class="footer-credit">Desarrollo técnico: Manuel Jesús Sánchez Franco, con asistencia de inteligencia artificial en tareas de edición de texto y programación.</p>
+    <p class="footer-meta"><span>Datos: Instituto Nacional de Estadística (INE), CC BY 4.0</span><span>Herramienta independiente, no oficial</span><button type="button" class="footer-link" id="legal-open" aria-haspopup="dialog" aria-controls="legal">Licencia y condiciones de uso</button></p>
+  </footer>
+  <dialog id="legal" class="legal" aria-modal="true" aria-labelledby="legal-title" aria-describedby="legal-intro">
+    <div class="legal-head">
+      <p class="legal-kicker">Aviso legal</p>
+      <h2 id="legal-title">Licencia y condiciones de uso</h2>
+      <button type="button" class="legal-close" id="legal-close" aria-label="Cerrar">×</button>
+    </div>
+    <div class="legal-body">
+      <p id="legal-intro">Estas condiciones resumen cómo reutiliza mediaINE la información del Instituto Nacional de Estadística, según su <a href="https://www.ine.es/dyngs/AYU/en/index.htm?cid=125" target="_blank" rel="noopener noreferrer">aviso legal ↗</a>.</p>
+      <h3>Licencia de los datos</h3>
+      <p>La información original del INE se reutiliza conforme a la licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">Creative Commons Reconocimiento 4.0 Internacional (CC BY 4.0) ↗</a>, que permite su reutilización, incluso con fines comerciales, siempre que se cite la fuente.</p>
+      <h3>Cómo citar</h3>
+      <p>Si los datos se reproducen sin modificar, la fórmula es «Fuente: Sitio web del INE». Si se procesan o transforman, la fórmula es «Elaboración propia con datos extraídos del sitio web del INE». En ambos casos conviene indicar la fecha de la última actualización, cuando exista. La cita sugerida de cada resultado añade la tabla, la serie y la fecha de consulta.</p>
+      <h3>Carácter independiente</h3>
+      <p>mediaINE es una herramienta independiente y no oficial. El INE no participa en ella, no la patrocina ni la respalda. La aplicación no utiliza el diseño, el código ni los logotipos del sitio web del INE.</p>
+      <h3>Datos de terceros</h3>
+      <p>Los datos de terceros alojados en el sitio web del INE no están cubiertos por esta licencia y se rigen por las condiciones de sus titulares.</p>
+      <h3>Procedencia y exactitud</h3>
+      <p>Los datos se consultan en directo a la API del INE y mediaINE no almacena las consultas. Si el INE no responde, la aplicación muestra una copia de referencia fechada, identificada como «Copia local». El INE no garantiza que la información esté libre de errores; ante cualquier duda, prevalece la tabla oficial enlazada en cada resultado.</p>
+      <h3>Autoría y uso de inteligencia artificial</h3>
+      <p>El desarrollo técnico ha sido realizado por Manuel Jesús Sánchez Franco, con la asistencia de herramientas de inteligencia artificial en tareas de edición de texto y programación. El autor ha revisado el resultado y asume la responsabilidad de su contenido. El código de mediaINE se distribuye con licencia MIT.</p>
+    </div>
+  </dialog>
 </div>
 </body>
 </html>
