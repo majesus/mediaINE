@@ -90,7 +90,8 @@ th{border-bottom:var(--rule-sub) solid var(--dark);font-size:11px;text-transform
 .figure-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:9px 16px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:8px}
 .figure-foot figcaption{flex:1 1 270px}
 #svg-download{font-size:12px}
-.chart-hit{cursor:crosshair}
+.chart-hit{cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.chart-hit:focus{outline:none}
 .chart-hit:focus-visible{outline:none;stroke:#8B0B1F;stroke-width:1;stroke-dasharray:3 3}
 @media(max-width:420px){table{font-size:12px}th,td{padding:4px;overflow-wrap:anywhere}th{font-size:10px}}
 #catalog-options{max-height:min(350px,48vh);overflow:auto;border:1px solid #878178;border-top:3px solid var(--dark);overscroll-behavior:contain}

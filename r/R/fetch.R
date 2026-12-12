@@ -54,6 +54,11 @@ utc_now <- function() {
 query_series <- function(code, n) {
   hit <- series_index()[[code]]
   url <- paste0(API_BASE, code, "?nult=", n)
-  raw <- ine_fetch(url)
+  # La procedencia que se muestra es siempre la URL oficial del INE; solo el transporte
+  # puede pasar por un intermediario (opción `mediaINE.api_base`, usada por la demo webR).
+  base <- getOption("mediaINE.api_base")
+  fetch_url <- if (is.character(base) && length(base) == 1L && nzchar(base))
+    paste0(sub("/+$", "", base), "/DATOS_SERIE/", code, "?nult=", n) else url
+  raw <- ine_fetch(fetch_url)
   transform_series(raw, hit$entry, hit$spec, as.integer(n), url, utc_now())
 }

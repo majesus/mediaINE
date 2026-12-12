@@ -111,7 +111,19 @@ with sync_playwright() as pw:
         page.locator('#choices [data-code="IPC290750"]').click()
         page.click("#submit")
         expect(page.locator("#report:not([hidden]) #mode[data-mode=copia_local]")).to_be_visible(timeout=60000)
-        expect(page.locator(".webr-card")).to_contain_text("CORS")
+        expect(page.locator("#webr-note")).to_be_visible()
+        expect(page.locator("#webr-note")).to_contain_text("mediaINE::run()")
+        # Ningún aviso flotante tapa el formulario tras el fallo.
+        page.wait_for_timeout(4000)
+        expect(page.locator(".webr-card")).to_have_class(re.compile("is-done"))
+
+        # Las opciones sin copia fechada se marcan de antemano.
+        page.locator('#choices [data-code="EPA667825"]').click()
+        assert page.locator("#territory option[data-copy=si]").count() == 2
+        assert "sin copia" in page.locator('#territory option[value="Murcia, Región de"]').inner_text()
+        expect(page.locator("#category label[data-sin-copia]")).to_have_count(0)
+        page.select_option("#territory", "Murcia, Región de")
+        expect(page.locator("#category label[data-sin-copia]")).to_have_count(3)
 
         # 4. Serie sin copia local: error explícito, sin datos inventados.
         page.fill("#search", "paro Murcia mujeres")

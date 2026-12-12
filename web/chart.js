@@ -137,24 +137,39 @@ const editorialChart = (() => {
     g.append(guide);
     const byPeriod=data.map(s=>new Map(s.points.map(p=>[p.order,p])));
     const hits=[];
-    function hide(){guide.setAttribute("visibility","hidden");tips.setAttribute("visibility","hidden");}
+    function hide(){guide.setAttribute("visibility","hidden");tips.setAttribute("visibility","hidden");marks.replaceChildren();}
+    const marks=xml("g",{"pointer-events":"none","aria-hidden":"true","class":"chart-marks"});
     function show(i) {
-      const p=timeline[i], px=x(p.order), tw=Math.min(300,width-26);
-      const wrappedLabels=data.map(s=>breakText(s.category,Math.floor((tw-42)/6.7)));
-      const h=32+wrappedLabels.reduce((n,lines)=>n+33+14*(lines.length-1),0);
-      const tx=px>width/2?Math.max(10,px-tw-9):Math.min(width-tw-10,px+9);
-      const ty=top+7;
+      // Lectura compacta: tarjeta clara con filete rojo, en la esquina opuesta al punto
+      // y en la mitad vertical libre, para no tapar las observaciones de ese periodo.
+      const p=timeline[i], px=x(p.order), fs=compact?10:11, lead=compact?12:14;
+      const tw=compact?Math.min(178,Math.round((right-left)*.62)):Math.min(286,width-26);
+      const wrappedLabels=data.map(s=>breakText(s.category,Math.floor((tw-38)/(fs*.62))));
+      const rowH=fs*2+(compact?8:11);
+      const h=(compact?28:34)+wrappedLabels.reduce((n,lines)=>n+rowH+lead*(lines.length-1),0);
+      // Se elige la esquina libre con menos observaciones debajo, sin cubrir el periodo consultado.
+      const observed=data.flatMap(s=>s.points.filter(v=>v.value!==null&&v.order>=order0&&v.order<=order1).map(v=>[x(v.order),y(v.value)]));
+      const corners=[[right-tw-6,top+6],[left+6,top+6],[right-tw-6,bottom-h-6],[left+6,bottom-h-6]]
+        .filter(([cx])=>px<cx-8||px>cx+tw+8);
+      const cost=([cx,cy])=>observed.filter(([ox,oy])=>ox>=cx-6&&ox<=cx+tw+6&&oy>=cy-6&&oy<=cy+h+6).length;
+      const [tx,ty]=(corners.length?corners:[[px>(left+right)/2?left+6:right-tw-6,top+6]])
+        .reduce((best,c)=>cost(c)<cost(best)?c:best);
       guide.setAttribute("x1",px); guide.setAttribute("x2",px); guide.setAttribute("visibility","visible");
+      marks.replaceChildren(...data.map((s,j)=>{
+        const v=byPeriod[j].get(p.order);
+        return v?.value==null?null:xml("circle",{cx:px,cy:y(v.value),r:compact?6:7,fill:"none",stroke:colors[legends[j].style],"stroke-width":1.5});
+      }).filter(Boolean));
       tips.setAttribute("transform",`translate(${tx} ${ty})`); tips.setAttribute("visibility","visible");
-      tips.replaceChildren(xml("rect",{width:tw,height:h,rx:3,fill:"#1A1A1A"}),
-        xml("text",{x:12,y:23,"font-size":13,"font-weight":800,fill:"#fff"},P(p.period,data[0].frequency)));
-      let base=44;
+      tips.replaceChildren(xml("rect",{width:tw,height:h,fill:"#FAF9F6",stroke:"#1A1A1A","stroke-width":1}),
+        xml("rect",{width:tw,height:3,fill:"#C8102E"}),
+        xml("text",{x:10,y:compact?19:23,"font-size":fs+1,"font-weight":800,fill:"#1A1A1A","letter-spacing":.3},P(p.period,data[0].frequency)));
+      let base=compact?36:44;
       data.forEach((s,j)=>{
         const point=byPeriod[j].get(p.order), style=legends[j].style, lines=wrappedLabels[j];
-        tips.append(xml("line",{x1:12,x2:26,y1:base-4,y2:base-4,stroke:["#FF829E","#6DDBE8","#fff","#C5ADF8"][style],"stroke-width":2,"stroke-dasharray":dashes[style]||"none"}),
-          wrapped(lines,32,base,{fill:"#fff","font-size":11,"font-weight":700}),
-          xml("text",{x:32,y:base+15+14*(lines.length-1),fill:"#F5F0E8","font-size":11},point?.value!=null?format(point.value,s.unit)+" · "+point.status:point?.status||"Sin observación"));
-        base+=33+14*(lines.length-1);
+        tips.append(xml("line",{x1:10,x2:24,y1:base-4,y2:base-4,stroke:colors[style],"stroke-width":2,"stroke-dasharray":dashes[style]||"none"}),
+          wrapped(lines,30,base,{fill:"#4A5159","font-size":fs,"font-weight":600}),
+          xml("text",{x:30,y:base+fs+4+lead*(lines.length-1),fill:"#1A1A1A","font-size":fs+1,"font-weight":800},point?.value!=null?format(point.value,s.unit)+" · "+point.status:point?.status||"Sin observación"));
+        base+=rowH+lead*(lines.length-1);
       });
     }
     timeline.forEach((p,i)=>{
@@ -181,7 +196,7 @@ const editorialChart = (() => {
       g.append(hit);
     });
     g.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch"&&!hits.includes(document.activeElement))hide();});
-    g.append(tips);
+    g.append(marks,tips);
     return g;
   }
   return {make, path, runs};

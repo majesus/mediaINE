@@ -10,8 +10,10 @@
   const report = document.getElementById("report");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
+  const bar = document.querySelector(".masthead");
   const update = () => {
     frame = 0;
+    bar?.classList.toggle("is-stuck", scrollY > 8);
     let current = 0;
     blocks.forEach((block, i) => { if (block && block.getBoundingClientRect().top < innerHeight * .42) current = i; });
     links.forEach((a, i) => i === current ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current"));

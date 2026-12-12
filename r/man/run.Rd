@@ -10,7 +10,8 @@ run(
   launch.browser = interactive(),
   mode = c("server", "webr"),
   block = TRUE,
-  webr_url = WEBR_URL
+  webr_url = WEBR_URL,
+  proxy_url = NULL
 )
 }
 \arguments{
@@ -27,6 +28,8 @@ run(
 detenerlo con [httpuv::stopServer()].}
 
 \item{webr_url}{Dirección base de la distribución de webR (solo `mode = "webr"`).}
+
+\item{proxy_url}{Intermediario CORS opcional para `mode = "webr"` (véase [build_webr_site()]).}
 }
 \value{
 Invisiblemente, el servidor de 'httpuv'.
