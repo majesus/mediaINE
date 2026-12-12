@@ -11,8 +11,9 @@ body{font-size:15px;-webkit-tap-highlight-color:transparent}
 button,a,summary,select,label{touch-action:manipulation}
 
 /* Barra superior */
-.masthead{position:sticky;top:0;z-index:30;margin:0 -16px;padding:12px 16px 10px;align-items:center;
+.masthead{position:sticky;top:0;z-index:30;margin:0 -16px;padding:12px 16px 10px;align-items:center;border-bottom:1px solid var(--dark);transition:box-shadow .2s;
   background:rgba(245,240,232,.94);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
+.masthead.is-stuck{border-bottom-color:rgba(26,26,26,.18);box-shadow:0 6px 18px rgba(26,26,26,.08)}
 .brand-mark{font-size:30px}
 .masthead-text{font-size:9px;line-height:1.35;letter-spacing:.14em}
 
@@ -113,3 +114,11 @@ table{font-size:13.5px}
 @keyframes sheet-up{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.legal[open]{animation:none}.mnav{transition:none}}
 @media print{.mnav{display:none!important}.masthead{position:static}}
+
+/* Desplegable de categorías: marcador propio en lugar del triángulo nativo */
+.filter-menu summary{list-style:none;position:relative;padding-right:40px}
+.filter-menu summary::-webkit-details-marker{display:none}
+.filter-menu summary::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--dark);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .15s}
+.filter-menu[open] summary::after{transform:rotate(-135deg);margin-top:-2px}
+fieldset label,.filter-label{margin-top:16px}
+#category-label{margin-bottom:6px}

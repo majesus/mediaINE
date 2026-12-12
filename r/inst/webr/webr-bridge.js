@@ -10,7 +10,7 @@
   const API = new URL("./api/", location.href).pathname;
   const FILES = ["mediaINE.rds", "extdata/catalog.json", "extdata/presets.json", "extdata/snapshots.json"];
   const nativeFetch = window.fetch.bind(window);
-  let booting = null, card = null, chip = null, timer = 0, started = 0, corsNoted = false;
+  let booting = null, card = null, chip = null, timer = 0, started = 0;
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   function panel() {
@@ -47,6 +47,50 @@
     whenReady(() => { if (!chip.isConnected) document.querySelector(".masthead .brand-mark")?.after(chip); });
   }
 
+  // Nota en línea y marcas «sin copia»: en la demo web, el INE no autoriza que la
+  // página lea su API (CORS), así que solo hay datos para las series con copia fechada.
+  function copies(catalog, snapshots) {
+    whenReady(() => {
+      const fields = document.getElementById("filter-note");
+      if (fields && !document.getElementById("webr-note")) {
+        const note = el("p", "webr-note");
+        note.id = "webr-note";
+        note.append(el("strong", "", "Demo en el navegador."),
+          document.createTextNode(" El INE no permite que una página web lea su API directamente, así que aquí se muestran copias fechadas. Las opciones marcadas «sin copia» solo se pueden consultar en directo con "),
+          el("code", "", "mediaINE::run()"), document.createTextNode(" en R."));
+        fields.after(note);
+      }
+      const has = new Set(Object.keys(snapshots));
+      const territory = document.getElementById("territory");
+      const group = document.getElementById("category");
+      const legend = document.getElementById("indicator");
+      if (!territory || !group || !legend) return;
+      const entry = () => catalog.find(e => e.indicator === legend.textContent);
+      const mark = () => {
+        const e = entry();
+        if (!e) return;
+        for (const option of territory.options) {
+          const ok = e.series.some(s => s.territory === option.value && has.has(s.code));
+          option.dataset.copy = ok ? "si" : "no";
+          const base = option.textContent.replace(/ · sin copia$/, "");
+          option.textContent = ok ? base : base + " · sin copia";
+        }
+        for (const input of group.querySelectorAll("input")) {
+          const spec = e.series.find(s => s.territory === territory.value && s.category === input.value);
+          input.closest("label")?.toggleAttribute("data-sin-copia", !(spec && has.has(spec.code)));
+        }
+      };
+      const watch = new MutationObserver(() => { watch.disconnect(); mark(); observe(); });
+      const observe = () => {
+        watch.observe(territory, {childList: true});
+        watch.observe(group, {childList: true});
+        watch.observe(legend, {childList: true, characterData: true, subtree: true});
+      };
+      territory.addEventListener("change", mark);
+      mark(); observe();
+    });
+  }
+
   function boot() {
     booting ??= (async () => {
       started = performance.now();
@@ -59,11 +103,15 @@
       show("Cargando el paquete mediaINE", "Catálogo, validación de series y copias locales fechadas.");
       await webR.FS.mkdir("/mediaINE");
       await webR.FS.mkdir("/mediaINE/extdata");
+      const bytes = {};
       for (const name of FILES) {
         const res = await nativeFetch(new URL("mediaINE/" + name, HERE));
         if (!res.ok) throw new Error("No se pudo descargar " + name);
-        await webR.FS.writeFile("/mediaINE/" + name, new Uint8Array(await res.arrayBuffer()));
+        bytes[name] = new Uint8Array(await res.arrayBuffer());
+        await webR.FS.writeFile("/mediaINE/" + name, bytes[name]);
       }
+      const text = name => JSON.parse(new TextDecoder().decode(bytes[name]));
+      copies(text("extdata/catalog.json"), text("extdata/snapshots.json"));
       const version = await webR.evalRString(`local({
         objs <- readRDS("/mediaINE/mediaINE.rds")
         env <- new.env(parent = globalenv())
@@ -108,11 +156,7 @@
       const path = "/api/" + url.pathname.slice(API.length);
       const [status, type, body] = await webR.evalRRaw("webr_api(path, query)", "string[]",
         {env: {path, query: url.search.replace(/^\?/, "")}});
-      if (path === "/api/series" && status === "502" && /consultar el INE/.test(body) && !corsNoted) {
-        corsNoted = true;
-        show("Consulta en directo no disponible desde el navegador",
-          "R no pudo leer la API del INE desde esta página (el INE no autoriza el acceso desde otros orígenes, CORS, o no respondió). Se usan las copias locales fechadas cuando existen; para consultar cualquier serie en directo, usa mediaINE::run() en R.", false);
-      }
+      if (path === "/api/series" && status === "502") document.documentElement.dataset.webrLive = "no";
       return new Response(body, {status: +status, headers: {"Content-Type": type + "; charset=utf-8"}});
     })();
     if (!signal) return work;

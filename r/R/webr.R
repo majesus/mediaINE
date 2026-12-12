@@ -49,8 +49,8 @@ webr_index <- function(html, webr_url) {
                 "base-uri 'none'; form-action 'self'")
   meta <- paste0("<meta http-equiv=\"Content-Security-Policy\" content=\"", gsub("  +", " ", csp), "\">",
                  "<meta name=\"mediaine-engine\" content=\"webr\">")
-  head <- paste0("<link rel=\"stylesheet\" href=\"./webr.css?v=1\">",
-                 "<script src=\"./webr-bridge.js?v=1\" data-webr=\"", webr_url, "\"></script>")
+  head <- paste0("<link rel=\"stylesheet\" href=\"./webr.css?v=2\">",
+                 "<script src=\"./webr-bridge.js?v=2\" data-webr=\"", webr_url, "\"></script>")
   # La política de seguridad va justo después de la codificación, antes de
   # cualquier recurso; webR necesita evaluar código ('unsafe-eval').
   charset <- "<meta charset=\"utf-8\">"
