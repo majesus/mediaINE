@@ -53,15 +53,21 @@ export default {
     try {
       const upstream = await fetcher(`${UPSTREAM}${match[1]}?nult=${n}`, {
         headers: { Accept: "application/json", "User-Agent": "mediaINE-proxy/0.1" },
-        redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS),
+        redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS),
       });
+      // Una redirección no se sigue: se informa, para que el fallo sea diagnosticable.
+      if (upstream.status >= 300 && upstream.status < 400)
+        return reply(502, { error: "El INE respondió con una redirección.",
+          detalle: `${upstream.status} -> ${upstream.headers.get("Location")}` }, allowed);
       const type = upstream.headers.get("Content-Type") || "";
       const body = new Uint8Array(await upstream.arrayBuffer());
       if (!upstream.ok || !type.includes("application/json") || body.length > MAX_BYTES)
-        return reply(502, { error: "El INE no devolvió una respuesta utilizable." }, allowed);
+        return reply(502, { error: "El INE no devolvió una respuesta utilizable.",
+          detalle: `${upstream.status} ${type}` }, allowed);
       return reply(200, new TextDecoder().decode(body), allowed, { "Cache-Control": "public, max-age=300" });
-    } catch {
-      return reply(502, { error: "No se pudo consultar el INE." }, allowed);
+    } catch (e) {
+      // "detalle" solo contiene el tipo y el mensaje del error de red (sin datos del usuario).
+      return reply(502, { error: "No se pudo consultar el INE.", detalle: `${e && e.name}: ${e && e.message}` }, allowed);
     }
   },
 };

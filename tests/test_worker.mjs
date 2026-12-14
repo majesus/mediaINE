@@ -21,7 +21,7 @@ assert.equal(r.status, 200);
 assert.equal(r.headers.get("Access-Control-Allow-Origin"), ORIGIN);
 assert.equal(r.headers.get("Vary"), "Origin");
 assert.equal(calls.at(-1).url, "https://servicios.ine.es/wstempus/js/es/DATOS_SERIE/IPC290750?nult=12");
-assert.equal(calls.at(-1).init.redirect, "error");
+assert.equal(calls.at(-1).init.redirect, "manual");
 assert.deepEqual(await r.json(), { COD: "IPC290750", Data: [] });
 
 const before = calls.length;
@@ -53,4 +53,12 @@ for (const fetcher of [ine("<html>", "text/html"), ine("{}", "application/json",
   assert.equal(r.headers.get("Access-Control-Allow-Origin"), ORIGIN);
   assert.equal((await r.json()).Data, undefined);
 }
+// Una redirección del INE no se sigue: se informa con 502 y un detalle diagnosticable.
+const redir = async () => new Response(null, { status: 301, headers: { Location: "https://otro.example/x" } });
+r = await ask("/DATOS_SERIE/IPC290750?nult=12", { fetcher: redir });
+assert.equal(r.status, 502);
+const cuerpo = await r.json();
+assert.match(cuerpo.detalle, /^301 -> https:\/\/otro\.example/);
+assert.equal(cuerpo.Data, undefined);
+
 console.log("PASS: Worker CORS (catálogo, origen, límites y errores)");
