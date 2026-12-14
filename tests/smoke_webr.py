@@ -14,6 +14,14 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+def pick(page, name, value):
+    """Elige una opción en los desplegables propios (el <select> nativo queda oculto)."""
+    menu = page.locator(f"#{name}-menu")
+    if not menu.get_attribute("open") and menu.get_attribute("open") != "":
+        page.locator(f"#{name}-summary").click()
+    page.locator(f'#{name}-list input[value="{value}"]').check()
+
+
 root = Path(__file__).resolve().parents[1]
 catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
 snapshots = json.loads((root / "snapshots.json").read_text(encoding="utf-8"))
@@ -122,7 +130,7 @@ with sync_playwright() as pw:
         assert page.locator("#territory option[data-copy=si]").count() == 2
         assert "sin copia" in page.locator('#territory option[value="Murcia, Región de"]').inner_text()
         expect(page.locator("#category label[data-sin-copia]")).to_have_count(0)
-        page.select_option("#territory", "Murcia, Región de")
+        pick(page, "territory", "Murcia, Región de")
         expect(page.locator("#category label[data-sin-copia]")).to_have_count(3)
 
         # 4. Serie sin copia local: error explícito, sin datos inventados.

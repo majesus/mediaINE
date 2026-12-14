@@ -6,6 +6,18 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+def open_menu(page, name):
+    menu = page.locator(f"#{name}-menu")
+    if menu.get_attribute("open") is None:
+        page.locator(f"#{name}-summary").click()
+
+
+def pick(page, name, value):
+    """Elige una opción en los desplegables propios (el <select> nativo queda oculto)."""
+    open_menu(page, name)
+    page.locator(f'#{name}-list input[value="{value}"]').check()
+
+
 root = Path(__file__).resolve().parents[1]
 samples = json.loads((root / "snapshots.json").read_text(encoding="utf-8"))
 url = os.getenv("MEDIAINE_URL", "http://127.0.0.1:8000")
@@ -96,7 +108,7 @@ with sync_playwright() as pw:
         assert page.locator("#mode").text_content() == "INE · Copia local"
         assert queries == []
         # Elegir otra tarjeta no consulta al INE. Cambiar territorio y periodo sí.
-        page.locator("#territory").select_option("España")
+        pick(page, "territory", "España")
         expect(page.locator("#report:not([hidden]) #mode[data-mode=directo]")).to_be_visible()
         assert queries == [("EPA667825",12)]
         assert "España" in page.locator("#scope").text_content()
@@ -105,7 +117,7 @@ with sync_playwright() as pw:
         page.get_by_role("checkbox", name="Ambos sexos", exact=True).uncheck()
         expect(page.locator("#report:not([hidden]) #scope")).to_contain_text("Mujeres")
         assert ("EPA667687",12) in queries
-        page.locator("#count").select_option("8")
+        pick(page, "count", "8")
         expect(page.locator("#rows tr")).to_have_count(8)
         assert queries[-1] == ("EPA667687",8)
         with page.expect_download() as downloaded:
@@ -117,12 +129,12 @@ with sync_playwright() as pw:
             page.locator("#submit").click()
         expect(page.locator("#report")).to_be_visible()
         assert queries[-2:] == [("EPA667687",8),("EPA667687",8)]
-        page.locator("#count").select_option("4")
+        pick(page, "count", "4")
         expect(page.locator("#report:not([hidden]) #mode[data-mode=copia_local]")).to_be_visible()
         assert queries[-1] == ("EPA667687",4)
         assert "Se muestra la copia local" in page.locator("#status").text_content()
         assert page.locator("#rows tr").count() == 4
-        page.locator("#count").select_option("24")
+        pick(page, "count", "24")
         expect(page.locator("#progress")).to_be_visible()
         expect(page.locator("#phase")).to_contain_text("Consultando")
         expect(page.locator("#progress progress")).to_be_visible()
@@ -132,10 +144,11 @@ with sync_playwright() as pw:
         expect(page.locator("#progress")).to_be_hidden()
         expect(page.locator("#report:not([hidden]) #mode[data-mode=directo]")).to_be_visible()
         assert queries[-1] == ("EPA667687",24)
+        open_menu(page, "category")
         page.get_by_role("checkbox", name="Hombres", exact=True).check()
         expect(page.locator("#view-mode")).to_be_visible()
         assert page.locator("#display-mode").input_value() == "series"
-        page.locator("#count").select_option("12")
+        pick(page, "count", "12")
         expect(page.locator("#plot path[data-curve]")).to_have_count(2)
         expect(page.locator("#descriptive-summary")).to_contain_text("2,63 puntos mayor")
         expect(page.locator("#descriptive-rows tr")).to_have_count(3)
@@ -169,16 +182,17 @@ with sync_playwright() as pw:
         payload=json.loads(Path(downloaded.value.path()).read_text())
         assert {s["series"] for s in payload["series"]} == {"EPA667963","EPA667687"}
         assert payload["descriptive_analysis"]["gap"]["current"]["value"] == 2.63
-        page.locator("#display-mode").select_option("total")
+        pick(page, "display-mode", "total")
         expect(page.locator("#scope")).to_contain_text("Ambos sexos")
         expect(page.locator("#latest")).to_contain_text("10,5 %")
         expect(page.locator("#source")).to_contain_text("No se promedian")
         expect(page.locator("#descriptive-rows tr")).to_have_count(1)
         assert queries[-1] == ("EPA667825",12)
-        page.locator("#display-mode").select_option("series")
-        page.locator("#count").select_option("4")
+        pick(page, "display-mode", "series")
+        pick(page, "count", "4")
         expect(page.locator("#mode")).to_have_text("INE · Copia local")
         expect(page.locator("#rows tr")).to_have_count(8)
+        open_menu(page, "category")
         page.get_by_role("checkbox", name="Hombres", exact=True).uncheck()
         page.get_by_role("checkbox", name="Mujeres", exact=True).uncheck()
         expect(page.locator("#status")).to_contain_text("Marca al menos")
