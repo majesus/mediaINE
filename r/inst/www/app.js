@@ -8,6 +8,7 @@ let catalog = [], cards = [], searchIndex = [], suggestions = [], suggestionInde
 let snapshots = {}, selected, active = null, result = null;
 let lastComparison = null, territorialCtl = null, pending = null, clock = null, marked = new Set(), view = "series", chartWidth = 0;
 const maxMarked = 4;
+const picks = [];
 const allSexes = ["Hombres", "Mujeres"];
 const isIpc = id => id==="ipc"||id==="ipc-mensual";
 const isGender = () => selected && ["poblacion","paro"].includes(selected.id);
@@ -72,6 +73,7 @@ function syncSelection() {
   if (!total) view = "series";
   $("view-mode").hidden = !total;
   $("display-mode").value = view;
+  refreshPicks();
   $("filter-note").textContent = isIpc(selected.id)
     ? "Compara hasta cuatro grupos. El índice general es una serie oficial, no la media de los grupos marcados."
     : total ? "El total es la serie publicada para ambos sexos en este territorio. No combina las tasas por media simple."
@@ -99,7 +101,7 @@ function changed() {
 function choose(card, fetchIfMissing=false, count="12") {
   selected = card.entry;
   view = "series";
-  $("category-menu").open = false;
+  closeMenus();
   resetResult("");
   $("indicator").textContent = selected.indicator;
   $("method").textContent = selected.note;
@@ -123,6 +125,7 @@ function choose(card, fetchIfMissing=false, count="12") {
   }
   $("fields").disabled = false;
   $("submit").disabled = false;
+  refreshPicks();
   syncCards();
   if (!showSnapshots([card.spec], +$("count").value)) {
     if (fetchIfMissing) void loadSeries();
@@ -685,10 +688,12 @@ $("category").addEventListener("change", e=>{
   else marked.delete(e.target.value);
   changed();
 });
-$("category-menu").addEventListener("keydown", e=>{
-  if(e.key==="Escape" && $("category-menu").open) {
-    e.preventDefault(); $("category-menu").open=false; $("category-summary").focus();
-  }
+document.addEventListener("keydown", e=>{
+  const open=e.key==="Escape" && document.querySelector(".filter-menu[open]");
+  if(open) { e.preventDefault(); open.open=false; open.querySelector("summary").focus(); }
+});
+document.addEventListener("click", e=>{
+  for (const menu of document.querySelectorAll(".filter-menu[open]")) if (!menu.contains(e.target)) menu.open=false;
 });
 $("display-mode").addEventListener("change",()=>{ view=$("display-mode").value; changed(); });
 $("count").addEventListener("change",changed);
@@ -719,6 +724,60 @@ $("catalog-options").addEventListener("click",e=>{
   const option=e.target.closest(".catalog-option");
   if(option) chooseSuggestion(Number(option.dataset.index));
 });
+// Desplegables propios con el diseño del de Sexo (casillas cuadradas). El <select> nativo queda
+// oculto como fuente de verdad (valor, opciones y estado) y recibe el evento "change".
+function closeMenus() { for (const menu of document.querySelectorAll(".filter-menu[open]")) menu.open = false; }
+function refreshPicks() { for (const refresh of picks) refresh(); }
+function enhanceSelect(select) {
+  const label = document.querySelector('label[for="' + select.id + '"]');
+  const menu = document.createElement("details"), summary = document.createElement("summary"), list = document.createElement("div");
+  menu.className = "filter-menu pick"; menu.id = select.id + "-menu";
+  summary.id = select.id + "-summary";
+  list.className = "pick-list"; list.id = select.id + "-list"; list.setAttribute("role", "radiogroup");
+  if (label) {
+    label.id ||= select.id + "-label"; label.removeAttribute("for");
+    list.setAttribute("aria-labelledby", label.id);
+    summary.setAttribute("aria-labelledby", label.id + " " + summary.id);
+  }
+  menu.append(summary, list);
+  select.hidden = true;
+  select.after(menu);
+  const refresh = () => {
+    const key = [...select.options].map(o => o.value + "\u0001" + o.text).join("\u0002");
+    if (list.dataset.key !== key) {
+      list.dataset.key = key;
+      list.replaceChildren(...[...select.options].map(o => {
+        const row = document.createElement("label"), input = document.createElement("input");
+        input.type = "radio"; input.name = select.id; input.value = o.value;
+        row.append(input, el("span", o.text));
+        return row;
+      }));
+    }
+    for (const input of list.querySelectorAll("input")) input.checked = input.value === select.value;
+    summary.textContent = select.selectedOptions[0]?.text || "";
+    const off = select.disabled || !!select.closest("fieldset")?.disabled;
+    menu.toggleAttribute("data-disabled", off);
+    summary.setAttribute("aria-disabled", String(off));
+    if (off) menu.open = false;
+  };
+  summary.addEventListener("click", e => { if (menu.hasAttribute("data-disabled")) e.preventDefault(); });
+  menu.addEventListener("toggle", () => {
+    const row = menu.open && list.querySelector("input:checked")?.closest("label");
+    if (row) list.scrollTop = Math.max(0, row.offsetTop - (list.clientHeight - row.offsetHeight) / 2);
+  });
+  list.addEventListener("change", e => {
+    if (e.target.type !== "radio") return;
+    select.value = e.target.value;
+    menu.open = false;
+    summary.focus({ preventScroll: true });
+    refresh();
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+  picks.push(refresh);
+  refresh();
+}
+["territory", "display-mode", "count"].forEach(id => enhanceSelect($(id)));
 document.addEventListener("click",e=>{if(!$("catalog-picker").contains(e.target))closeCatalog();});
 function download(ext, type, content) {
   const url = URL.createObjectURL(new Blob([content], {type}));

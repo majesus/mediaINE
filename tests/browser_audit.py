@@ -6,6 +6,14 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright, expect
 
+def pick(page, name, value):
+    """Elige una opción en los desplegables propios (el <select> nativo queda oculto)."""
+    menu = page.locator(f"#{name}-menu")
+    if not menu.get_attribute("open") and menu.get_attribute("open") != "":
+        page.locator(f"#{name}-summary").click()
+    page.locator(f'#{name}-list input[value="{value}"]').check()
+
+
 catalog = json.loads(Path("catalog.json").read_text(encoding="utf-8"))
 specs = {s["code"]: s for group in catalog for s in group["series"]}
 snapshots = json.loads(Path("snapshots.json").read_text(encoding="utf-8"))
@@ -59,7 +67,7 @@ with sync_playwright() as pw:
     expect(page.locator("#common-values")).to_contain_text("2,4 %")
     assert download(page)["coverage"]["common_periods"] == 11
     for count in ("4", "8", "12", "24"):
-        page.select_option("#count", count)
+        pick(page, "count", count)
         for _ in range(2):
             page.click("#switch-measure")
             expect(page.locator("#count")).to_have_value(count)
