@@ -13,7 +13,14 @@ assert.equal(d.gap.change,.1);
 assert.equal(d.gap.current.inputs.length,2);
 assert.equal(d.inference,"descriptiva");
 assert.equal(apply("paro",[snapshots.EPA667825]).gap,null);
-assert.equal(apply("paro",[snapshots.EPA667963,snapshots.EPA667692]),null);
+// Varios territorios: se calcula cada serie por separado, sin brecha entre territorios distintos.
+d=apply("paro",[snapshots.EPA667963,snapshots.EPA667692]);
+assert.equal(d.territory,null);
+assert.deepEqual(d.territories,["España","Andalucía"]);
+assert.equal(d.gap,null);
+assert.deepEqual(d.rows.map(r=>r.label),["España · Hombres","Andalucía · Mujeres"]);
+assert.equal(d.rows[0].change,-0.89);
+assert.equal(apply("paro",[snapshots.EPA667825,snapshots.EPA667963]).gap,null);
 const omit=(s,period)=>({...s,points:s.points.filter(p=>p.period!==period)});
 d=apply("paro",[items[0],omit(items[1],"2025")]);
 assert.equal(d.current_period,"2025");

@@ -43,7 +43,8 @@ const descriptiveAnalysis = (() => {
     const policy=policies[kind], end=timeline.at(-1);
     if (!policy || !end || !series.length ||
         series.some(s=>s.frequency!==policy.frequency || s.unit!==policy.unit ||
-          s.territory!==series[0].territory || s.table!==series[0].table)) return null;
+          s.table!==series[0].table)) return null;
+    const single=series.every(s=>s.territory===series[0].territory);
     const prev=end.order-policy.lag;
     const unit=policy.unit==="%"?"pp":policy.unit;
     const rows=series.map(s=>{
@@ -51,12 +52,12 @@ const descriptiveAnalysis = (() => {
       const reference=point(s.points.find(p=>p.order===prev));
       const change=current && reference ? n(current.value-reference.value) : null;
       const relative=kind==="poblacion" && change!==null && reference.value>0 ? n(100*change/reference.value) : null;
-      return {id:s.series,label:s.category,current,reference,change,unit,relative,
+      return {id:s.series,label:s.label??(single?s.category:s.territory+" · "+s.category),current,reference,change,unit,relative,
         window:kind==="paro"||kind==="ipc"||kind==="ipc-mensual"?windowStats(s,end):null,
         growth:kind==="poblacion"?growth(s,end):null};
     });
     let gap=null;
-    if (kind==="paro") {
+    if (kind==="paro" && single) {
       const women=rows.find(s=>s.label==="Mujeres"), men=rows.find(s=>s.label==="Hombres");
       if (women && men) {
         const calc=key=>women[key] && men[key] ?
@@ -69,7 +70,7 @@ const descriptiveAnalysis = (() => {
     }
     const observed=rows.flatMap(row=>[row.current,row.reference]).filter(Boolean);
     const recent=observed.some(p=>p.status_code!==1);
-    return {version:3,kind,territory:series[0].territory,table:series[0].table,
+    return {version:3,kind,territory:single?series[0].territory:null,territories:[...new Set(series.map(s=>s.territory))],table:series[0].table,
       current_period:end.period,reference_period:label(policy.frequency,prev),
       comparison:policy.comparison,method:policy.method,rows,gap,
       comparison_non_definitive:recent,
@@ -80,7 +81,7 @@ const descriptiveAnalysis = (() => {
     const common=timeline.filter(p=>valid.length && valid.every(set=>set.has(p.order)));
     return {requested_periods:requested,visible_periods:timeline.length,common_periods:common.length,
       last_common_period:common.at(-1)?.period ?? null,
-      series:series.map((s,i)=>({series:s.series,category:s.category,
+      series:series.map((s,i)=>({series:s.series,category:s.category,label:s.label??s.category,
         valid:timeline.filter(p=>valid[i].has(p.order)).length}))};
   }
   return {compute,coverage};

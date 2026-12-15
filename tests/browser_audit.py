@@ -4,14 +4,10 @@ import os
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ui import open_menu, pick, pick_territories  # noqa: E402
 from playwright.sync_api import sync_playwright, expect
-
-def pick(page, name, value):
-    """Elige una opción en los desplegables propios (el <select> nativo queda oculto)."""
-    menu = page.locator(f"#{name}-menu")
-    if not menu.get_attribute("open") and menu.get_attribute("open") != "":
-        page.locator(f"#{name}-summary").click()
-    page.locator(f'#{name}-list input[value="{value}"]').check()
 
 
 catalog = json.loads(Path("catalog.json").read_text(encoding="utf-8"))

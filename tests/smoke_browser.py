@@ -4,18 +4,10 @@ import os
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ui import open_menu, pick, pick_territories  # noqa: E402
 from playwright.sync_api import expect, sync_playwright
-
-def open_menu(page, name):
-    menu = page.locator(f"#{name}-menu")
-    if menu.get_attribute("open") is None:
-        page.locator(f"#{name}-summary").click()
-
-
-def pick(page, name, value):
-    """Elige una opción en los desplegables propios (el <select> nativo queda oculto)."""
-    open_menu(page, name)
-    page.locator(f'#{name}-list input[value="{value}"]').check()
 
 
 root = Path(__file__).resolve().parents[1]
@@ -108,7 +100,7 @@ with sync_playwright() as pw:
         assert page.locator("#mode").text_content() == "INE · Copia local"
         assert queries == []
         # Elegir otra tarjeta no consulta al INE. Cambiar territorio y periodo sí.
-        pick(page, "territory", "España")
+        pick_territories(page, "España")
         expect(page.locator("#report:not([hidden]) #mode[data-mode=directo]")).to_be_visible()
         assert queries == [("EPA667825",12)]
         assert "España" in page.locator("#scope").text_content()
