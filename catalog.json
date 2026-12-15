@@ -8,6 +8,7 @@
     "frequency": "trimestral",
     "unit": "personas",
     "note": "Cifra de residentes al inicio de cada trimestre. No es un flujo ni una suma trimestral. Los datos pueden revisarse.",
+    "basis": "Personas residentes al inicio del trimestre (stock en personas; no son miles ni millones).",
     "table_title": "Población residente por fecha, sexo y edad",
     "series": [
       {
@@ -501,6 +502,7 @@
     "frequency": "anual",
     "unit": "%",
     "note": "Porcentaje de personas paradas respecto a la población activa del grupo, no respecto a todos los residentes. La tabla ofrece medias anuales; no son los últimos datos trimestrales de la EPA. No se hacen contrastes de significación.",
+    "basis": "Tasa de paro = 100 × parados / activos (población activa de 16 o más años), no sobre la población total.",
     "table_title": "Tasas de paro por distintos grupos de edad, sexo y comunidad autónoma",
     "series": [
       {
@@ -995,6 +997,7 @@
     "frequency": "mensual",
     "unit": "%",
     "note": "Compara cada mes con el mismo mes del año anterior. Un valor positivo menor que el anterior significa que los precios suben más despacio interanualmente, no que hayan bajado. Puede haber datos de avance.",
+    "basis": "Variación % del IPC (base 2025) respecto al mismo mes del año anterior.",
     "table_title": "IPC base 2025: índices nacionales, general y grupos ECOICOP ver. 2",
     "sibling": {
       "id": "ipc-mensual",
@@ -1125,6 +1128,7 @@
     "frequency": "mensual",
     "unit": "%",
     "note": "Compara cada mes con el mes inmediatamente anterior. No es la inflación interanual ni se acumula a lo largo del año, e incluye efectos estacionales como las rebajas. Un valor negativo indica que los precios bajaron respecto al mes anterior. Puede haber datos de avance.",
+    "basis": "Variación % del IPC (base 2025) respecto al mes anterior; no es una variación acumulada.",
     "table_title": "IPC base 2025: índices nacionales, general y grupos ECOICOP ver. 2",
     "sibling": {
       "id": "ipc",

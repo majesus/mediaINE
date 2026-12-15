@@ -47,6 +47,11 @@ with sync_playwright() as pw:
         expect(page.locator("#plot path[data-curve]")).to_have_count(2)
         expect(page.locator("#latest")).to_contain_text("2 series")
         expect(page.locator("#plot")).to_contain_text("Varios territorios")
+        # Base estadística al pie del gráfico (también en el SVG), la tabla y las fuentes.
+        expect(page.locator("#plot")).to_contain_text("Base: Tasa de paro = 100")
+        expect(page.locator("#rows-caption")).to_contain_text("población activa")
+        expect(page.locator("#source")).to_contain_text("Definición y base")
+        expect(page.locator("#descriptive-warning")).to_contain_text("Base: ")
         expect(page.locator("#scope")).to_contain_text("Extremadura")
         expect(page.locator("#table-head")).to_contain_text("Serie")
         expect(page.locator("#rows")).to_contain_text("Navarra")
@@ -58,7 +63,7 @@ with sync_playwright() as pw:
         with page.expect_download() as d:
             page.locator("#csv").click()
         csv = Path(d.value.path()).read_text(encoding="utf-8-sig")
-        assert "Extremadura" in csv and "Navarra" in csv
+        assert "Extremadura" in csv and "Navarra" in csv and "definicion_base" in csv and "población activa" in csv
         # Límite de cuatro series: con dos territorios, solo se admite una segunda opción de sexo.
         open_menu(page, "category")
         page.get_by_role("checkbox", name="Hombres", exact=True).check()
