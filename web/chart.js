@@ -86,7 +86,8 @@ const editorialChart = (() => {
       cursor+=estimate; rowLines=Math.max(rowLines,lines.length);
     }
     legendY+=14*(rowLines-1);
-    const height=legendY+80;
+    const basisLines=data[0].basis?breakText("Base: "+data[0].basis,Math.max(30,Math.floor((width-32)/5.4))):[];
+    const height=legendY+80+13*basisLines.length;
     const g=xml("svg",{viewBox:`0 0 ${width} ${height}`,width,height,role:interactive?"group":"img","aria-labelledby":"plot-title plot-desc","font-family":"Inter, Arial, sans-serif",fill:"#1A1A1A"});
     g.append(xml("title",{id:"plot-title"},data[0].indicator),
       xml("desc",{id:"plot-desc"},"Datos publicados por el INE. Las curvas son guías visuales entre observaciones. Los valores exactos figuran también en la tabla."),
@@ -127,6 +128,7 @@ const editorialChart = (() => {
     }
     const provenance = data.every(s=>s.source_mode==="directo") ? "Consulta directa" : "Copia fechada";
     const days = [...new Set(data.map(s=>s.extracted_at.slice(0,10)))].sort();
+    basisLines.forEach((line,i)=>g.append(xml("text",{x:16,y:height-41-13*(basisLines.length-i),"font-size":10,fill:"#4A5159"},line)));
     g.append(xml("text",{x:16,y:height-41,"font-size":10,fill:"#4A5159"},`Fuente: INE · Tabla ${data[0].table} · ${provenance} · ${days.join(" / ")} (UTC)`),
       xml("text",{x:16,y:height-26,"font-size":10,fill:"#4A5159"},"Puntos abiertos: datos no definitivos."),
       xml("text",{x:16,y:height-11,"font-size":10,fill:"#4A5159"},min>0?"Curvas: guía visual. Eje vertical recortado.":"Curvas: guía visual entre datos observados."));

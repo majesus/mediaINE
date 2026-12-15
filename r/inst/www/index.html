@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consultas guiadas y trazables de estadísticas oficiales del INE.">
   <title>mediaINE · Consola de datos oficiales</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=15"><link rel="stylesheet" href="./mobile.css?v=3" media="(max-width:720px)"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=4"></script><script defer src="./analysis.js?v=5"></script><script defer src="./compare.js?v=2"></script><script defer src="./app.js?v=12"></script><script defer src="./legal.js?v=2"></script><script defer src="./mobile.js?v=2"></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#F5F0E8"><link rel="stylesheet" href="./styles.css?v=15"><link rel="stylesheet" href="./mobile.css?v=3" media="(max-width:720px)"><script defer src="./labels.js?v=1"></script><script defer src="./chart.js?v=5"></script><script defer src="./analysis.js?v=5"></script><script defer src="./compare.js?v=2"></script><script defer src="./app.js?v=13"></script><script defer src="./legal.js?v=2"></script><script defer src="./mobile.js?v=2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -104,7 +104,7 @@
             <p class="hint" id="territorial-notes" hidden></p>
             <details class="descriptive-method" id="territorial-method" hidden><summary>Cómo se calcula</summary><p class="hint" id="territorial-formula"></p></details>
           </section>
-          <table><caption>Valores publicados por el INE</caption><thead id="table-head"></thead><tbody id="rows"></tbody></table>
+          <table><caption id="rows-caption">Valores publicados por el INE</caption><thead id="table-head"></thead><tbody id="rows"></tbody></table>
           <div id="source" class="source"></div>
           <div class="cite"><h3>Cita sugerida</h3><p id="cite-text"></p><button type="button" id="copy-cite">Copiar cita</button></div>
           <div class="actions"><button type="button" id="csv">Observaciones CSV ↓</button><button type="button" id="json">Ficha y datos JSON ↓</button></div>

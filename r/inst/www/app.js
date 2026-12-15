@@ -355,6 +355,7 @@ function describeChanges(data) {
     return tr;
   }));
   const notices=["Diferencias descriptivas, sin contraste de significación."];
+  if(result.items[0].basis) notices.push("Base: "+result.items[0].basis);
   if(kind==="paro") notices.push("La EPA es una encuesta: sus cifras tienen error de muestreo, que el INE publica aparte y esta aplicación no incorpora. Una variación pequeña puede no reflejar un cambio real.");
   const absent=rows.filter(r=>!r.current);
   if(isIpc(kind)&&absent.length) {
@@ -542,6 +543,7 @@ function renderTerritorial(data, item, end, entries) {
   if (data.non_definitive) notes.push("Incluye datos que no constan como definitivos en el INE (marcados con ○).");
   if (data.kind === "paro") notes.push("La EPA es una encuesta: las diferencias pequeñas entre territorios pueden estar dentro del error de muestreo, que esta aplicación no incorpora.");
   notes.push("Diferencias descriptivas, sin contraste de significación.");
+  if (item.basis) notes.push("Base: "+item.basis);
   $("territorial-notes").textContent = notes.join(" ");
   $("territorial-notes").hidden = false;
   $("territorial-formula").textContent = data.method;
@@ -570,6 +572,7 @@ function render(datasets, mode, count, message="") {
   const orders = new Set(timeline.map(p=>p.order));
   const territories=new Set(datasets.map(v=>v.territory)), categoriesSet=new Set(datasets.map(v=>v.category)), manyT=territories.size>1;
   const items = datasets.map((v,i)=>({...v,source_mode:mode,points:v.points.filter(p=>orders.has(p.order)),
+    basis:selected.basis,
     label:manyT?(categoriesSet.size>1?T(v.territory)+" · "+v.category:T(v.territory)):v.category,
     ...(manyT?{styleIndex:i}:{})}));
   const multi=items.length>1;
@@ -582,6 +585,7 @@ function render(datasets, mode, count, message="") {
   const last = timeline.at(-1), lastPoint = items[0].points.at(-1);
   $("latest").textContent = !last ? "El INE no devolvió periodos." : multi ? items.length + " series en el mismo gráfico" :
     PL(last.period,items[0].frequency) + ": " + (lastPoint.value === null ? lastPoint.status : unitString(lastPoint.value, items[0].unit) + " · " + lastPoint.status.toLowerCase());
+  $("rows-caption").textContent="Valores publicados por el INE"+(selected.basis?". "+selected.basis:"");
   const head=document.createElement("tr");
   for (const label of (multi?["Periodo","Serie","Valor","Estado"]:["Periodo","Valor","Estado"])) {
     const th=el("th",label); th.scope="col"; if(label==="Valor") th.className="num"; head.append(th);
@@ -601,7 +605,7 @@ function render(datasets, mode, count, message="") {
   $("csv").disabled = !timeline.length;
   const title = el("p", "Fuente: INE · ");
   title.append(link("Tabla " + items[0].table + " · " + items[0].table_title, items[0].table_url));
-  $("source").replaceChildren(title,...items.flatMap(data=>{
+  $("source").replaceChildren(title,...(selected.basis?[el("p","Definición y base: "+selected.basis)]:[]),...items.flatMap(data=>{
     const row=el("p",(manyT?T(data.territory)+" · ":"")+data.category + " · ");
     row.append(link("Serie " + data.series,data.series_url),document.createTextNode(" · "),link("Consulta JSON",data.api_url));
     return [row,el("p",data.official_series_name + " · Extracción: " + dateFmt.format(new Date(data.extracted_at)) + " (hora peninsular).")];
@@ -851,8 +855,8 @@ function download(ext, type, content) {
 }
 $("csv").addEventListener("click", () => {
   if (!result?.timeline.length) return;
-  const headers = ["periodo","valor","estado","codigo_estado_ine","unidad","indicador","territorio","categoria","periodicidad","tabla_ine","serie_ine","url_tabla","url_consulta","extraccion_utc","modo_consulta"];
-  const lines = [headers, ...result.items.flatMap(v=>v.points.map(p => [p.period, p.value === null ? "" : String(p.value).replace(".", ","), p.status, p.status_code, v.unit, v.indicator, v.territory, v.category, v.frequency, v.table, v.series, v.table_url, v.api_url, v.extracted_at, v.source_mode]))];
+  const headers = ["periodo","valor","estado","codigo_estado_ine","unidad","indicador","territorio","categoria","definicion_base","periodicidad","tabla_ine","serie_ine","url_tabla","url_consulta","extraccion_utc","modo_consulta"];
+  const lines = [headers, ...result.items.flatMap(v=>v.points.map(p => [p.period, p.value === null ? "" : String(p.value).replace(".", ","), p.status, p.status_code, v.unit, v.indicator, v.territory, v.category, v.basis, v.frequency, v.table, v.series, v.table_url, v.api_url, v.extracted_at, v.source_mode]))];
   download("csv", "text/csv;charset=utf-8", "\uFEFF" + lines.map(line => line.map(x => '"' + String(x ?? "").replaceAll('"','""') + '"').join(";")).join("\r\n") + "\r\n");
 });
 $("switch-measure").addEventListener("click",()=>{
