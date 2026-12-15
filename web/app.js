@@ -348,9 +348,11 @@ function describeChanges(data) {
     const tr=el("tr",""), title=el("th",row.label); title.scope="row"; tr.append(title);
     const level=kind==="poblacion"?"":row===gap?" pp":" %";
     const changeSuffix=row.unit==="pp"?" pp":"";
-    for(const text of [row.reference?fmt.format(row.reference.value)+level:"—",row.current?fmt.format(row.current.value)+level:"—",
-      row.change==null?"—":signed(row.change)+changeSuffix+(row.relative==null?"":" ("+signed(row.relative)+" %)")]) {
-      const td=el("td",text);td.className="num";tr.append(td);
+    for(const [text,sub] of [[row.reference?fmt.format(row.reference.value)+level:"—"],[row.current?fmt.format(row.current.value)+level:"—"],
+      [row.change==null?"—":signed(row.change)+changeSuffix,row.change==null||row.relative==null?"":"("+signed(row.relative)+" %)"]]) {
+      const td=el("td",text);td.className="num";
+      if(sub) { const note=el("span",sub); note.className="sub"; td.append(note); }
+      tr.append(td);
     }
     return tr;
   }));

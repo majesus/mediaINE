@@ -147,7 +147,7 @@ const editorialChart = (() => {
       const p=timeline[i], px=x(p.order), fs=compact?10:11, lead=compact?12:14;
       const tw=compact?Math.min(178,Math.round((right-left)*.62)):Math.min(286,width-26);
       const wrappedLabels=data.map(s=>breakText(s.label??s.category,Math.floor((tw-38)/(fs*.62))));
-      const rowH=fs*2+(compact?8:11);
+      const rowH=fs*2+(compact?8:11)+(compact?lead:0);
       const h=(compact?28:34)+wrappedLabels.reduce((n,lines)=>n+rowH+lead*(lines.length-1),0);
       // Se elige la esquina libre con menos observaciones debajo, sin cubrir el periodo consultado.
       const observed=data.flatMap(s=>s.points.filter(v=>v.value!==null&&v.order>=order0&&v.order<=order1).map(v=>[x(v.order),y(v.value)]));
@@ -170,7 +170,10 @@ const editorialChart = (() => {
         const point=byPeriod[j].get(p.order), style=legends[j].style, lines=wrappedLabels[j];
         tips.append(xml("line",{x1:10,x2:24,y1:base-4,y2:base-4,stroke:colors[style],"stroke-width":2,"stroke-dasharray":dashes[style]||"none"}),
           wrapped(lines,30,base,{fill:"#4A5159","font-size":fs,"font-weight":600}),
-          xml("text",{x:30,y:base+fs+4+lead*(lines.length-1),fill:"#1A1A1A","font-size":fs+1,"font-weight":800},point?.value!=null?format(point.value,s.unit)+" · "+point.status:point?.status||"Sin observación"));
+          ...(point?.value!=null && compact ?
+            [xml("text",{x:30,y:base+fs+4+lead*(lines.length-1),fill:"#1A1A1A","font-size":fs+1,"font-weight":800},format(point.value,s.unit)),
+             xml("text",{x:30,y:base+fs+4+lead*lines.length,fill:"#4A5159","font-size":fs,"font-weight":600},point.status)] :
+            [xml("text",{x:30,y:base+fs+4+lead*(lines.length-1),fill:"#1A1A1A","font-size":fs+1,"font-weight":800},point?.value!=null?format(point.value,s.unit)+" · "+point.status:point?.status||"Sin observación")]));
         base+=rowH+lead*(lines.length-1);
       });
     }
