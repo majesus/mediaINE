@@ -356,6 +356,10 @@ function describeChanges(data) {
   }));
   const notices=["Diferencias descriptivas, sin contraste de significación."];
   if(result.items[0].basis) notices.push("Base: "+result.items[0].basis);
+  const lastOf=s=>s.points.filter(p=>p.value!==null).at(-1)?.period??null;
+  if(new Set(result.items.map(lastOf)).size>1)
+    notices.push("Las series no terminan en el mismo periodo (último dato: "+result.items.map(s=>s.label+" "+(lastOf(s)?PL(lastOf(s),fq):"sin dato")).join("; ")+
+      "). La comparación usa "+PL(data.current_period,fq)+" y "+PL(data.reference_period,fq)+" para todas; la serie sin dato en alguno de ellos muestra un guion: no se rellena ni se alinea con otro periodo.");
   if(kind==="paro") notices.push("La EPA es una encuesta: sus cifras tienen error de muestreo, que el INE publica aparte y esta aplicación no incorpora. Una variación pequeña puede no reflejar un cambio real.");
   const absent=rows.filter(r=>!r.current);
   if(isIpc(kind)&&absent.length) {
@@ -544,6 +548,7 @@ function renderTerritorial(data, item, end, entries) {
   if (data.kind === "paro") notes.push("La EPA es una encuesta: las diferencias pequeñas entre territorios pueden estar dentro del error de muestreo, que esta aplicación no incorpora.");
   notes.push("Diferencias descriptivas, sin contraste de significación.");
   if (item.basis) notes.push("Base: "+item.basis);
+  notes.push("Todos los territorios se comparan en el mismo periodo ("+period+"); si falta, se indica y no se sustituye por otro.");
   $("territorial-notes").textContent = notes.join(" ");
   $("territorial-notes").hidden = false;
   $("territorial-formula").textContent = data.method;
@@ -605,10 +610,14 @@ function render(datasets, mode, count, message="") {
   $("csv").disabled = !timeline.length;
   const title = el("p", "Fuente: INE · ");
   title.append(link("Tabla " + items[0].table + " · " + items[0].table_title, items[0].table_url));
+  const span=v=>{
+    const seen=v.points.filter(p=>p.value!==null);
+    return seen.length ? PL(seen[0].period,v.frequency)+" – "+PL(seen.at(-1).period,v.frequency)+" ("+seen.length+" de "+timeline.length+" periodos con dato)" : "sin datos en el intervalo";
+  };
   $("source").replaceChildren(title,...(selected.basis?[el("p","Definición y base: "+selected.basis)]:[]),...items.flatMap(data=>{
     const row=el("p",(manyT?T(data.territory)+" · ":"")+data.category + " · ");
     row.append(link("Serie " + data.series,data.series_url),document.createTextNode(" · "),link("Consulta JSON",data.api_url));
-    return [row,el("p",data.official_series_name + " · Extracción: " + dateFmt.format(new Date(data.extracted_at)) + " (hora peninsular).")];
+    return [row,el("p","Periodos: "+span(data)+"."),el("p",data.official_series_name + " · Extracción: " + dateFmt.format(new Date(data.extracted_at)) + " (hora peninsular).")];
   }),el("p",mode==="directo"?"Datos recibidos en esta consulta.":"Copia fechada. No se ha consultado al INE en este momento."));
   if (view === "total") $("source").append(el("p",selected.id==="paro"?
     "Total oficial de la EPA: población parada de ambos sexos dividida por su población activa. No se promedian las dos tasas.":

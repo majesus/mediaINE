@@ -16,11 +16,16 @@ specs = {s["code"]: (e, s) for e in catalog for s in e["series"]}
 url = os.getenv("MEDIAINE_URL", "http://127.0.0.1:8000")
 
 
+drop_last = {"territory": None}
+
+
 def body(code, n):
     entry, spec = specs[code]
     base = samples.get(code) or samples["EPA667825"]
     shift = (sum(map(ord, spec["territory"])) % 17) / 10 if code not in samples else 0
     points = [{**p, "value": round(p["value"] + shift, 2)} for p in base["points"][-n:]]
+    if spec["territory"] == drop_last["territory"]:
+        points = points[:-1]
     return {**base, "series": code, "territory": spec["territory"], "category": spec["category"],
             "official_series_name": spec["name"], "indicator": entry["indicator"], "requested_periods": n, "points": points}
 
@@ -64,6 +69,16 @@ with sync_playwright() as pw:
             page.locator("#csv").click()
         csv = Path(d.value.path()).read_text(encoding="utf-8-sig")
         assert "Extremadura" in csv and "Navarra" in csv and "definicion_base" in csv and "población activa" in csv
+        # Fechas: una serie sin el último periodo no se rellena ni se alinea; se avisa y se declara su rango.
+        expect(page.locator("#source")).to_contain_text("Periodos:")
+        drop_last["territory"] = "Navarra, Comunidad Foral de"
+        page.locator("#submit").click()
+        expect(page.locator("#descriptive-warning")).to_contain_text("no terminan en el mismo periodo")
+        expect(page.locator("#descriptive-warning")).to_contain_text("no se rellena ni se alinea")
+        expect(page.locator("#descriptive-rows tr").nth(1)).to_contain_text("—")
+        drop_last["territory"] = None
+        page.locator("#submit").click()
+        expect(page.locator("#descriptive-warning")).not_to_contain_text("no terminan en el mismo periodo")
         # Límite de cuatro series: con dos territorios, solo se admite una segunda opción de sexo.
         open_menu(page, "category")
         page.get_by_role("checkbox", name="Hombres", exact=True).check()
