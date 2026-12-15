@@ -6,7 +6,7 @@ const tableURL = id => "https://www.ine.es/jaxiT3/Tabla.htm?t=" + id;
 const unitString = (value, unit) => fmt.format(value) + (unit === "%" ? " %" : " personas");
 let catalog = [], cards = [], searchIndex = [], suggestions = [], suggestionIndex = -1;
 let snapshots = {}, selected, active = null, result = null;
-let lastComparison = null, territorialCtl = null, pending = null, clock = null, marked = new Set(), view = "series", chartWidth = 0;
+let lastComparison = null, territorialCtl = null, pending = null, clock = null, marked = new Set(), markedTerr = new Set(), view = "series", chartWidth = 0;
 const maxMarked = 4;
 const picks = [];
 const allSexes = ["Hombres", "Mujeres"];
@@ -50,14 +50,18 @@ function categorySpecs() {
   return selected?.series.filter(s => s.territory === $("territory").value) || [];
 }
 function officialTotal() {
-  if (!isGender() || marked.size !== 2 || !allSexes.every(x=>marked.has(x))) return null;
+  if (!isGender() || markedTerr.size !== 1 || marked.size !== 2 || !allSexes.every(x=>marked.has(x))) return null;
   const label = selected.id === "paro" ? "Ambos sexos" : "Total";
   return categorySpecs().find(s => s.category === label) || null;
 }
 function specs() {
   const total = officialTotal();
-  return view === "total" && total ? [total] : categorySpecs().filter(s => marked.has(s.category));
+  if (view === "total" && total) return [total];
+  return [...markedTerr].flatMap(t => selected?.series.filter(s => s.territory === t && marked.has(s.category)) || []);
 }
+// Combinaciones: territorios marcados × opciones marcadas, hasta maxMarked series en el mismo gráfico.
+const fits = (territories, categories) => territories * Math.max(1, categories) <= maxMarked;
+const sameTerritory = items => new Set(items.map(v => v.territory)).size === 1;
 function syncCards() {
   const picked = specs();
   const code = view === "series" && picked.length===1 ? picked[0].code : null;
@@ -66,7 +70,7 @@ function syncCards() {
 function syncSelection() {
   for (const control of $("category").querySelectorAll("input")) {
     control.checked = marked.has(control.value);
-    control.disabled = (marked.size === maxMarked && !control.checked);
+    control.disabled = !control.checked && !fits(markedTerr.size, marked.size + 1);
   }
   $("category-summary").textContent = marked.size < 2 ? [...marked][0] || "Elige al menos una opción" : marked.size + " opciones seleccionadas";
   const total = officialTotal();
@@ -77,7 +81,7 @@ function syncSelection() {
   $("filter-note").textContent = isIpc(selected.id)
     ? "Compara hasta cuatro grupos. El índice general es una serie oficial, no la media de los grupos marcados."
     : total ? "El total es la serie publicada para ambos sexos en este territorio. No combina las tasas por media simple."
-    : "Marca las series que quieras comparar. Para agrupar hombres y mujeres, marca solo esas dos opciones.";
+    : "Marca las series que quieras comparar, también de varios territorios (hasta cuatro series en total: territorios × opciones). Para agrupar hombres y mujeres, marca solo esas dos opciones.";
 }
 function categories(preferred) {
   const values = categorySpecs().map(s=>s.category);
@@ -117,6 +121,7 @@ function choose(card, fetchIfMissing=false, count="12") {
   $("measure-switch").hidden = !sibling;
   if (sibling) $("switch-measure").textContent = selected.sibling.label;
   $("territory").value = card.spec.territory;
+  markedTerr = new Set([card.spec.territory]);
   categories([card.spec.category]);
   $("count").value = count;
   for (const o of $("count").options) {
@@ -335,7 +340,7 @@ function describeChanges(data) {
     }
   }
   $("descriptive-summary").textContent=sentences.join(" ");
-  $("descriptive-caption").textContent=data.comparison+" · "+T(data.territory)+(kind==="ipc"?" · Tasas interanuales":kind==="ipc-mensual"?" · Variaciones mensuales":kind==="poblacion"?" · Personas":"");
+  $("descriptive-caption").textContent=data.comparison+" · "+(data.territory?T(data.territory):"Varios territorios")+(kind==="ipc"?" · Tasas interanuales":kind==="ipc-mensual"?" · Variaciones mensuales":kind==="poblacion"?" · Personas":"");
   $("descriptive-prev").textContent=PL(data.reference_period,fq);
   $("descriptive-now").textContent=PL(data.current_period,fq);
   const shown=gap?[...rows,gap]:rows;
@@ -553,21 +558,26 @@ function headlineDelta(items) {
 }
 function citation(items,mode) {
   const first=items[0], days=[...new Set(items.map(v=>v.extracted_at.slice(0,10)))].sort();
-  const names=items.length>1?items.map(v=>v.category).join(", ")+" · ":first.category+" · ";
-  $("cite-text").textContent="Instituto Nacional de Estadística (INE), «"+first.indicator+"», "+names+T(first.territory)+
+  const manyT=!sameTerritory(items);
+  const names=items.length>1?[...new Set(items.map(v=>v.category))].join(", ")+" · ":first.category+" · ";
+  const where=manyT?[...new Set(items.map(v=>T(v.territory)))].join(", "):T(first.territory);
+  $("cite-text").textContent="Instituto Nacional de Estadística (INE), «"+first.indicator+"», "+names+where+
     ", tabla "+first.table+" ("+first.table_url+"). "+(mode==="directo"?"Consultado":"Copia extraída")+" el "+days.join(" / ")+
     " (UTC). Elaboración: mediaINE.";
 }
 function render(datasets, mode, count, message="") {
   const timeline=timelineFor(datasets,count);
   const orders = new Set(timeline.map(p=>p.order));
-  const items = datasets.map(v=>({...v,source_mode:mode,points:v.points.filter(p=>orders.has(p.order))}));
+  const territories=new Set(datasets.map(v=>v.territory)), categoriesSet=new Set(datasets.map(v=>v.category)), manyT=territories.size>1;
+  const items = datasets.map((v,i)=>({...v,source_mode:mode,points:v.points.filter(p=>orders.has(p.order)),
+    label:manyT?(categoriesSet.size>1?T(v.territory)+" · "+v.category:T(v.territory)):v.category,
+    ...(manyT?{styleIndex:i}:{})}));
   const multi=items.length>1;
   result = {items,timeline,mode,representation:view,analysis:descriptiveAnalysis.compute(selected.id,items,timeline)};
   $("mode").textContent = mode === "directo" ? "INE · Consulta en directo" : "INE · Copia local";
   $("mode").dataset.mode = mode;
   $("scope").textContent = multi ?
-    [items[0].indicator,T(items[0].territory),items.length+" series",items[0].frequency,items[0].unit].join(" · ") :
+    [items[0].indicator,manyT?[...territories].map(T).join(", "):T(items[0].territory),items.length+" series",items[0].frequency,items[0].unit].join(" · ") :
     scope(items[0]);
   const last = timeline.at(-1), lastPoint = items[0].points.at(-1);
   $("latest").textContent = !last ? "El INE no devolvió periodos." : multi ? items.length + " series en el mismo gráfico" :
@@ -585,14 +595,14 @@ function render(datasets, mode, count, message="") {
     const st=el("td",""), label=p?.status||"Sin observación";
     if(p?.status_code!==undefined && p.status_code!==1) { const c=el("span",(p.value==null?"":"○ ")+label); c.className="status-chip nd"; st.append(c); }
     else st.textContent=label;
-    tr.append(th,...(multi?[el("td",v.category)]:[]),val,st);
+    tr.append(th,...(multi?[el("td",v.label)]:[]),val,st);
     return tr;
   })));
   $("csv").disabled = !timeline.length;
   const title = el("p", "Fuente: INE · ");
   title.append(link("Tabla " + items[0].table + " · " + items[0].table_title, items[0].table_url));
   $("source").replaceChildren(title,...items.flatMap(data=>{
-    const row=el("p",data.category + " · ");
+    const row=el("p",(manyT?T(data.territory)+" · ":"")+data.category + " · ");
     row.append(link("Serie " + data.series,data.series_url),document.createTextNode(" · "),link("Consulta JSON",data.api_url));
     return [row,el("p",data.official_series_name + " · Extracción: " + dateFmt.format(new Date(data.extracted_at)) + " (hora peninsular).")];
   }),el("p",mode==="directo"?"Datos recibidos en esta consulta.":"Copia fechada. No se ha consultado al INE en este momento."));
@@ -614,12 +624,12 @@ function render(datasets, mode, count, message="") {
     $("common-label").textContent="Comparar en "+PL(common,items[0].frequency)+" · último periodo común";
     $("common-values").replaceChildren(...items.map(s=>{
       const p=s.points.find(p=>p.period===common);
-      return el("li",s.category+" · "+unitString(p.value,s.unit)+" · "+p.status);
+      return el("li",s.label+" · "+unitString(p.value,s.unit)+" · "+p.status);
     }));
   }
   const summary=partial ? timeline.length+" periodos visibles de "+count+" solicitados. "+
     coverage.common_periods+" con datos de todas las series. "+
-    coverage.series.map(s=>s.category+" ("+s.valid+"/"+timeline.length+")").join(" · ")+"."
+    coverage.series.map(s=>s.label+" ("+s.valid+"/"+timeline.length+")").join(" · ")+"."
     : timeline.length?timeline.length+" de "+count+" periodos · "+items.length+(multi?" series.":" serie."):"No hay observaciones en la respuesta.";
   status(message ? message+" "+summary : summary);
 }
@@ -655,7 +665,7 @@ async function loadSeries() {
   const ctl = new AbortController();
   active = ctl;
   progress(true);
-  $("phase").textContent = "Consultando " + (picked.length>1 ? picked.length+" series" : selected.indicator) + " · " + T(picked[0].territory) + "…";
+  $("phase").textContent = "Consultando " + (picked.length>1 ? picked.length+" series" : selected.indicator) + " · " + (sameTerritory(picked) ? T(picked[0].territory) : new Set(picked.map(p=>p.territory)).size + " territorios") + "…";
   try {
     const items = await Promise.all(picked.map(async spec=>{
       return validSeries(await request("./api/series?"+new URLSearchParams({code:spec.code,n:count}),ctl.signal),spec,count);
@@ -681,7 +691,6 @@ $("cancel").addEventListener("click", () => {
   resetResult("Consulta cancelada.");
   showSnapshots(picked,count,"Consulta cancelada. Se muestra la copia local.");
 });
-$("territory").addEventListener("change",()=>{ if(selected){categories([...marked]);changed();} });
 $("category").addEventListener("change", e=>{
   if (!selected || e.target.type!=="checkbox") return;
   if (e.target.checked && marked.size<maxMarked) marked.add(e.target.value);
@@ -777,7 +786,61 @@ function enhanceSelect(select) {
   picks.push(refresh);
   refresh();
 }
-["territory", "display-mode", "count"].forEach(id => enhanceSelect($(id)));
+// Territorios: desplegable con casillas (varios a la vez). El <select> oculto conserva el territorio
+// principal (el primero marcado) y es la fuente de las opciones; las combinaciones se limitan a maxMarked.
+function enhanceTerritories() {
+  const select = $("territory"), label = document.querySelector('label[for="territory"]');
+  const menu = document.createElement("details"), summary = document.createElement("summary"), list = document.createElement("div");
+  menu.className = "filter-menu pick"; menu.id = "territory-menu";
+  summary.id = "territory-summary";
+  list.className = "pick-list"; list.id = "territory-list"; list.setAttribute("role", "group");
+  if (label) {
+    label.id ||= "territory-label"; label.removeAttribute("for");
+    list.setAttribute("aria-labelledby", label.id);
+    summary.setAttribute("aria-labelledby", label.id + " " + summary.id);
+  }
+  menu.append(summary, list);
+  select.hidden = true;
+  select.after(menu);
+  const refresh = () => {
+    const key = [...select.options].map(o => o.value + "\u0001" + o.text).join("\u0002");
+    if (list.dataset.key !== key) {
+      list.dataset.key = key;
+      list.replaceChildren(...[...select.options].map(o => {
+        const row = document.createElement("label"), input = document.createElement("input");
+        input.type = "checkbox"; input.value = o.value;
+        row.append(input, el("span", o.text));
+        return row;
+      }));
+    }
+    for (const input of list.querySelectorAll("input")) {
+      input.checked = markedTerr.has(input.value);
+      input.disabled = !input.checked && !fits(markedTerr.size + 1, marked.size);
+    }
+    const names = [...markedTerr].map(T);
+    summary.textContent = names.length < 3 ? names.join(", ") : names.length + " territorios seleccionados";
+    const off = select.disabled || !!select.closest("fieldset")?.disabled;
+    menu.toggleAttribute("data-disabled", off);
+    summary.setAttribute("aria-disabled", String(off));
+    if (off) menu.open = false;
+  };
+  summary.addEventListener("click", e => { if (menu.hasAttribute("data-disabled")) e.preventDefault(); });
+  list.addEventListener("change", e => {
+    const input = e.target;
+    if (!selected || input.type !== "checkbox") return;
+    if (input.checked && fits(markedTerr.size + 1, marked.size)) markedTerr.add(input.value);
+    else if (!input.checked && markedTerr.size > 1) markedTerr.delete(input.value);
+    select.value = [...markedTerr][0];
+    categories([...marked]);
+    select.dispatchEvent(new Event("change"));  // el puente de webR marca las opciones sin copia
+    changed();
+  });
+  new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+  picks.push(refresh);
+  refresh();
+}
+enhanceTerritories();
+["display-mode", "count"].forEach(id => enhanceSelect($(id)));
 document.addEventListener("click",e=>{if(!$("catalog-picker").contains(e.target))closeCatalog();});
 function download(ext, type, content) {
   const url = URL.createObjectURL(new Blob([content], {type}));

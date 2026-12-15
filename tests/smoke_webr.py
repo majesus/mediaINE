@@ -12,14 +12,10 @@ import threading
 import re
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ui import open_menu, pick, pick_territories  # noqa: E402
 from playwright.sync_api import expect, sync_playwright
-
-def pick(page, name, value):
-    """Elige una opción en los desplegables propios (el <select> nativo queda oculto)."""
-    menu = page.locator(f"#{name}-menu")
-    if not menu.get_attribute("open") and menu.get_attribute("open") != "":
-        page.locator(f"#{name}-summary").click()
-    page.locator(f'#{name}-list input[value="{value}"]').check()
 
 
 root = Path(__file__).resolve().parents[1]
@@ -130,7 +126,7 @@ with sync_playwright() as pw:
         assert page.locator("#territory option[data-copy=si]").count() == 2
         assert "sin copia" in page.locator('#territory option[value="Murcia, Región de"]').inner_text()
         expect(page.locator("#category label[data-sin-copia]")).to_have_count(0)
-        pick(page, "territory", "Murcia, Región de")
+        pick_territories(page, "Murcia, Región de")
         expect(page.locator("#category label[data-sin-copia]")).to_have_count(3)
 
         # 4. Serie sin copia local: error explícito, sin datos inventados.

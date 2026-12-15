@@ -72,7 +72,7 @@ const editorialChart = (() => {
       return t;
     };
     const legends = data.map((s,i)=>({
-      s,i,label:s.category,style:({Hombres:0,Mujeres:1,Total:2,"Ambos sexos":2})[s.category]??i
+      s,i,label:s.label??s.category,style:s.styleIndex??({Hombres:0,Mujeres:1,Total:2,"Ambos sexos":2})[s.category]??i
     }));
     let cursor=left, legendY=bottom+55, rowLines=1;
     for (const l of legends) {
@@ -101,7 +101,7 @@ const editorialChart = (() => {
       row+=(row?" ":"")+word;
     }
     heading.append(xml("tspan",{x:16,dy:heading.childNodes.length?19:0},row));
-    g.append(heading,xml("text",{x:left,y:top-9,fill:"#4A5159","font-size":11},T(data[0].territory) + " · " + data[0].unit));
+    g.append(heading,xml("text",{x:left,y:top-9,fill:"#4A5159","font-size":11},(data.every(s=>s.territory===data[0].territory) ? T(data[0].territory) : "Varios territorios") + " · " + data[0].unit));
     for (let i=0;i<=Math.round((max-min)/step);i++) {
       const v=+(min+i*step).toPrecision(12);
       g.append(xml("line",{x1:left,x2:right,y1:y(v),y2:y(v),stroke:v===0?"#6B6966":"#D7D1C9","stroke-width":v===0?1.5:1}),
@@ -144,7 +144,7 @@ const editorialChart = (() => {
       // y en la mitad vertical libre, para no tapar las observaciones de ese periodo.
       const p=timeline[i], px=x(p.order), fs=compact?10:11, lead=compact?12:14;
       const tw=compact?Math.min(178,Math.round((right-left)*.62)):Math.min(286,width-26);
-      const wrappedLabels=data.map(s=>breakText(s.category,Math.floor((tw-38)/(fs*.62))));
+      const wrappedLabels=data.map(s=>breakText(s.label??s.category,Math.floor((tw-38)/(fs*.62))));
       const rowH=fs*2+(compact?8:11);
       const h=(compact?28:34)+wrappedLabels.reduce((n,lines)=>n+rowH+lead*(lines.length-1),0);
       // Se elige la esquina libre con menos observaciones debajo, sin cubrir el periodo consultado.
@@ -178,7 +178,7 @@ const editorialChart = (() => {
       const high=i===timeline.length-1?right+5:(x(timeline[i+1].order)+center)/2;
       const label=[P(p.period,data[0].frequency),...data.map((s,j)=>{
         const v=byPeriod[j].get(p.order);
-        return s.category+": "+(v?.value==null?v?.status||"Sin observación":format(v.value,s.unit)+" · "+v.status);
+        return (s.label??s.category)+": "+(v?.value==null?v?.status||"Sin observación":format(v.value,s.unit)+" · "+v.status);
       })].join(". ");
       const hit=xml("rect",{x:low,y:top,width:high-low,height:bottom-top,fill:"transparent",tabindex:i===0?0:-1,role:"button","aria-label":label,class:"chart-hit"});
       hits.push(hit);
