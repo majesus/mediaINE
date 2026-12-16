@@ -65,6 +65,23 @@ class DescubrirEpaTests(unittest.TestCase):
         self.assertEqual([s["tasa"] for s in out["sin_pareja"]], ["T2"])
         self.assertEqual(len(out["emparejadas"]), 1)
 
+    def test_percent_series_are_ignored_and_absolute_suffix_is_accepted(self):
+        pct = [serie("PX", "Parados. Ambos sexos. Total Nacional. Total. Porcentaje.", [50.0, 50.0], 135),
+               serie("P1", "Parados. Ambos sexos. Total Nacional. Total. Valor absoluto.", [3000.0, 2850.0])]
+        out = tool.run(Namespace(tablas=None), fake({72988: TASA, 1: pct + [PARADOS[1]], 2: ACTIVOS}))
+        self.assertEqual(out["emparejadas"][0]["parados"], "P1")
+
+    def test_duplicate_in_two_tables_is_not_guessed(self):
+        out = tool.run(Namespace(tablas=[1, 5, 2]), fake({72988: TASA, 1: PARADOS, 5: PARADOS, 2: ACTIVOS}))
+        self.assertEqual(len(out["emparejadas"]), 0)
+        self.assertEqual(len(out["sin_pareja"]), 2)
+
+    def test_main_prints_every_table_used(self):
+        import contextlib, io, tempfile
+        out = tool.run(Namespace(tablas=None), fake({72988: TASA, 1: PARADOS, 2: ACTIVOS}))
+        self.assertIsInstance(out["tabla_parados"], list)
+        self.assertEqual(out["tabla_parados"][0]["id"], 1)
+
     def test_requires_both_tables(self):
         out = tool.run(Namespace(tablas=None), fake({72988: TASA, 1: PARADOS, 2: []}))
         self.assertIn("Indique los números de tabla", out["resultado"])

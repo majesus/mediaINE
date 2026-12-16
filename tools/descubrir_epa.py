@@ -63,13 +63,19 @@ def index_by_tail(series, head_words):
     return index
 
 
+ABSOLUTE = ("valor absoluto",)
+
+
 def match(tail, index):
-    """Serie cuyo nombre empieza exactamente por `tail`. Exige coincidencia única."""
-    exact = index.get(tail)
-    if exact:
-        return exact[0] if len(exact) == 1 else None
-    longer = [v for key, vs in index.items() if key[:len(tail)] == tail for v in vs]
-    return longer[0] if len(longer) == 1 else None
+    """Serie cuyo nombre es exactamente `tail` (admite el sufijo «Valor absoluto»). Exige coincidencia única."""
+    found = [v for key in (tail, tail + ABSOLUTE) for v in index.get(key, [])]
+    return found[0] if len(found) == 1 else None
+
+
+def match_any(tail, indexes):
+    """Busca en varias tablas; solo vale si una única tabla ofrece la serie (nunca se elige entre duplicados)."""
+    hits = [m for m in (match(tail, i) for i in indexes) if m]
+    return hits[0] if len(hits) == 1 else None
 
 
 def points(series):
@@ -112,7 +118,7 @@ def run(args, get=fetch):
         tables = candidate_tables(get("TABLAS_OPERACION/EPA"))
     out["candidatas"] = tables
     names = units(get)
-    merged = {"parados": {}, "activos": {}}
+    indexes = {"parados": [], "activos": []}
     used = {"parados": [], "activos": []}
     for kind, head in (("parados", ["parad"]), ("activos", ["activ"])):
         for table in tables[kind]:
@@ -127,17 +133,16 @@ def run(args, get=fetch):
             hits = sum(1 for rate in rates if match(tuple(plain(p) for p in segments(rate.get("Nombre"))[1:]), index))
             if hits:
                 used[kind].append({**table, "series_emparejadas": hits})
-                for key, values in index.items():
-                    merged[kind].setdefault(key, []).extend(values)
+                indexes[kind].append(index)
     if not (used["parados"] and used["activos"]):
         out["resultado"] = "No se encontraron tablas de parados y de activos que se emparejen con la tasa. Indique los números de tabla con --tablas."
         return out
-    ip, ia = merged["parados"], merged["activos"]
+    ip, ia = indexes["parados"], indexes["activos"]
     tp, ta = used["parados"], used["activos"]
     failures = 0
     for rate in rates:
         tail = tuple(plain(p) for p in segments(rate.get("Nombre"))[1:])
-        u, a = match(tail, ip), match(tail, ia)
+        u, a = match_any(tail, ip), match_any(tail, ia)
         if not (u and a):
             out["sin_pareja"].append({"tasa": rate.get("COD"), "nombre": rate.get("Nombre"), "parados": bool(u), "activos": bool(a)})
             continue
@@ -170,7 +175,8 @@ def main(argv):
     print(out["resultado"])
     for key in ("tabla_parados", "tabla_activos"):
         if key in out:
-            print(f"{key}: {out[key]['id']} · {out[key]['nombre']}")
+            for table in out[key]:
+                print(f"{key}: {table['id']} · {table['nombre']} ({table.get('series_emparejadas', '?')} series)")
     print(f"Informe completo en {args.salida}. Envíelo para incorporar las series validadas.")
     return 0
 
