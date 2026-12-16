@@ -127,6 +127,11 @@ def run(args, get=fetch):
             except Exception as error:
                 out.setdefault("errores", []).append(f"Tabla {table['id']}: {error}")
                 continue
+            out.setdefault("diagnostico", {})[str(table["id"])] = {
+                "series": len(series),
+                "unidades": sorted({str(names.get(x.get("FK_Unidad"), x.get("FK_Unidad"))) for x in series}),
+                "ejemplos": [x.get("Nombre") for x in series[:4]],
+            }
             # solo cifras absolutas: se descartan las series cuya unidad es un porcentaje
             series = [x for x in series if "orcentaje" not in str(names.get(x.get("FK_Unidad"), ""))]
             index = index_by_tail(series, head)
@@ -134,6 +139,7 @@ def run(args, get=fetch):
             if hits:
                 used[kind].append({**table, "series_emparejadas": hits})
                 indexes[kind].append(index)
+    out["diagnostico_tasa"] = [r.get("Nombre") for r in rates[:3]]
     if not (used["parados"] and used["activos"]):
         out["resultado"] = "No se encontraron tablas de parados y de activos que se emparejen con la tasa. Indique los números de tabla con --tablas."
         return out
