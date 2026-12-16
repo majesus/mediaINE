@@ -985,6 +985,20 @@
         "unit_id": 135,
         "scale_id": 1
       }
+    ],
+    "measures": [
+      {
+        "id": "paro",
+        "label": "Tasa de paro (%)"
+      },
+      {
+        "id": "paro-parados",
+        "label": "Personas paradas"
+      },
+      {
+        "id": "paro-activos",
+        "label": "Población activa"
+      }
     ]
   },
   {
@@ -1246,6 +1260,1024 @@
         "category": "Cuidado personal, protección social y bienes y servicios diversos",
         "unit_id": 135,
         "scale_id": 1
+      }
+    ]
+  },
+  {
+    "id": "paro-parados",
+    "table": 66053,
+    "group": "Empleo · personas paradas (miles)",
+    "question": "¿Cuántas personas están paradas?",
+    "indicator": "Personas paradas (EPA, media anual)",
+    "note": "Número de personas de 16 o más años sin trabajo, disponibles para trabajar y que lo buscan, en miles de personas. Media anual de una encuesta: no son los últimos datos trimestrales. No se hacen contrastes de significación.",
+    "basis": "Parados de 16 o más años (EPA), en miles de personas; media anual. Con los activos da la tasa de paro.",
+    "table_title": "Parados por grupo de edad, sexo y comunidad autónoma. Valores absolutos",
+    "theme": "Empleo",
+    "frequency": "anual",
+    "unit": "miles de personas",
+    "measures": [
+      {
+        "id": "paro",
+        "label": "Tasa de paro (%)"
+      },
+      {
+        "id": "paro-parados",
+        "label": "Personas paradas"
+      },
+      {
+        "id": "paro-activos",
+        "label": "Población activa"
+      }
+    ],
+    "series": [
+      {
+        "code": "EPA634677",
+        "name": "Total Nacional. Ambos sexos. 16 y más años. Parados. Personas.",
+        "territory": "España",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA634755",
+        "name": "Total Nacional. Hombres. 16 y más años. Parados. Personas.",
+        "territory": "España",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA634833",
+        "name": "Total Nacional. Mujeres. 16 y más años. Parados. Personas.",
+        "territory": "España",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653815",
+        "name": "16 y más años. Ambos sexos. Andalucía. Parados. Personas.",
+        "territory": "Andalucía",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653929",
+        "name": "16 y más años. Hombres. Andalucía. Parados. Personas.",
+        "territory": "Andalucía",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654043",
+        "name": "16 y más años. Mujeres. Andalucía. Parados. Personas.",
+        "territory": "Andalucía",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653821",
+        "name": "16 y más años. Ambos sexos. Aragón. Parados. Personas.",
+        "territory": "Aragón",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653935",
+        "name": "16 y más años. Hombres. Aragón. Parados. Personas.",
+        "territory": "Aragón",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654054",
+        "name": "16 y más años. Mujeres. Aragón. Parados. Personas.",
+        "territory": "Aragón",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653827",
+        "name": "16 y más años. Ambos sexos. Asturias, Principado de. Parados. Personas.",
+        "territory": "Asturias, Principado de",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653941",
+        "name": "16 y más años. Hombres. Asturias, Principado de. Parados. Personas.",
+        "territory": "Asturias, Principado de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654060",
+        "name": "16 y más años. Mujeres. Asturias, Principado de. Parados. Personas.",
+        "territory": "Asturias, Principado de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653833",
+        "name": "16 y más años. Ambos sexos. Balears, Illes. Parados. Personas.",
+        "territory": "Balears, Illes",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653947",
+        "name": "16 y más años. Hombres. Balears, Illes. Parados. Personas.",
+        "territory": "Balears, Illes",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654066",
+        "name": "16 y más años. Mujeres. Balears, Illes. Parados. Personas.",
+        "territory": "Balears, Illes",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653839",
+        "name": "16 y más años. Ambos sexos. Canarias. Parados. Personas.",
+        "territory": "Canarias",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653953",
+        "name": "16 y más años. Hombres. Canarias. Parados. Personas.",
+        "territory": "Canarias",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654072",
+        "name": "16 y más años. Mujeres. Canarias. Parados. Personas.",
+        "territory": "Canarias",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653845",
+        "name": "16 y más años. Ambos sexos. Cantabria. Parados. Personas.",
+        "territory": "Cantabria",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653959",
+        "name": "16 y más años. Hombres. Cantabria. Parados. Personas.",
+        "territory": "Cantabria",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654078",
+        "name": "16 y más años. Mujeres. Cantabria. Parados. Personas.",
+        "territory": "Cantabria",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653857",
+        "name": "16 y más años. Ambos sexos. Castilla - La Mancha. Parados. Personas.",
+        "territory": "Castilla - La Mancha",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653971",
+        "name": "16 y más años. Hombres. Castilla - La Mancha. Parados. Personas.",
+        "territory": "Castilla - La Mancha",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654153",
+        "name": "16 y más años. Mujeres. Castilla - La Mancha. Parados. Personas.",
+        "territory": "Castilla - La Mancha",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653851",
+        "name": "16 y más años. Ambos sexos. Castilla y León. Parados. Personas.",
+        "territory": "Castilla y León",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653965",
+        "name": "16 y más años. Hombres. Castilla y León. Parados. Personas.",
+        "territory": "Castilla y León",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654084",
+        "name": "16 y más años. Mujeres. Castilla y León. Parados. Personas.",
+        "territory": "Castilla y León",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653863",
+        "name": "16 y más años. Ambos sexos. Cataluña. Parados. Personas.",
+        "territory": "Cataluña",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653977",
+        "name": "16 y más años. Hombres. Cataluña. Parados. Personas.",
+        "territory": "Cataluña",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654090",
+        "name": "16 y más años. Mujeres. Cataluña. Parados. Personas.",
+        "territory": "Cataluña",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653917",
+        "name": "16 y más años. Ambos sexos. Ceuta. Parados. Personas.",
+        "territory": "Ceuta",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654031",
+        "name": "16 y más años. Hombres. Ceuta. Parados. Personas.",
+        "territory": "Ceuta",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654144",
+        "name": "16 y más años. Mujeres. Ceuta. Parados. Personas.",
+        "territory": "Ceuta",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653869",
+        "name": "16 y más años. Ambos sexos. Comunitat Valenciana. Parados. Personas.",
+        "territory": "Comunitat Valenciana",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653983",
+        "name": "16 y más años. Hombres. Comunitat Valenciana. Parados. Personas.",
+        "territory": "Comunitat Valenciana",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654096",
+        "name": "16 y más años. Mujeres. Comunitat Valenciana. Parados. Personas.",
+        "territory": "Comunitat Valenciana",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653875",
+        "name": "16 y más años. Ambos sexos. Extremadura. Parados. Personas.",
+        "territory": "Extremadura",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653989",
+        "name": "16 y más años. Hombres. Extremadura. Parados. Personas.",
+        "territory": "Extremadura",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654102",
+        "name": "16 y más años. Mujeres. Extremadura. Parados. Personas.",
+        "territory": "Extremadura",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653881",
+        "name": "16 y más años. Ambos sexos. Galicia. Parados. Personas.",
+        "territory": "Galicia",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653995",
+        "name": "16 y más años. Hombres. Galicia. Parados. Personas.",
+        "territory": "Galicia",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654108",
+        "name": "16 y más años. Mujeres. Galicia. Parados. Personas.",
+        "territory": "Galicia",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653887",
+        "name": "16 y más años. Ambos sexos. Madrid, Comunidad de. Parados. Personas.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654001",
+        "name": "16 y más años. Hombres. Madrid, Comunidad de. Parados. Personas.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654114",
+        "name": "16 y más años. Mujeres. Madrid, Comunidad de. Parados. Personas.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653923",
+        "name": "16 y más años. Ambos sexos. Melilla. Parados. Personas.",
+        "territory": "Melilla",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654037",
+        "name": "16 y más años. Hombres. Melilla. Parados. Personas.",
+        "territory": "Melilla",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654150",
+        "name": "16 y más años. Mujeres. Melilla. Parados. Personas.",
+        "territory": "Melilla",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653893",
+        "name": "16 y más años. Ambos sexos. Murcia, Región de. Parados. Personas.",
+        "territory": "Murcia, Región de",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654007",
+        "name": "16 y más años. Hombres. Murcia, Región de. Parados. Personas.",
+        "territory": "Murcia, Región de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654120",
+        "name": "16 y más años. Mujeres. Murcia, Región de. Parados. Personas.",
+        "territory": "Murcia, Región de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653899",
+        "name": "16 y más años. Ambos sexos. Navarra, Comunidad Foral de. Parados. Personas.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654013",
+        "name": "16 y más años. Hombres. Navarra, Comunidad Foral de. Parados. Personas.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654126",
+        "name": "16 y más años. Mujeres. Navarra, Comunidad Foral de. Parados. Personas.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653905",
+        "name": "16 y más años. Ambos sexos. País Vasco. Parados. Personas.",
+        "territory": "País Vasco",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654019",
+        "name": "16 y más años. Hombres. País Vasco. Parados. Personas.",
+        "territory": "País Vasco",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654132",
+        "name": "16 y más años. Mujeres. País Vasco. Parados. Personas.",
+        "territory": "País Vasco",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653911",
+        "name": "16 y más años. Ambos sexos. Rioja, La. Parados. Personas.",
+        "territory": "Rioja, La",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654025",
+        "name": "16 y más años. Hombres. Rioja, La. Parados. Personas.",
+        "territory": "Rioja, La",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654138",
+        "name": "16 y más años. Mujeres. Rioja, La. Parados. Personas.",
+        "territory": "Rioja, La",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      }
+    ]
+  },
+  {
+    "id": "paro-activos",
+    "table": 66021,
+    "group": "Empleo · población activa (miles)",
+    "question": "¿Cuántas personas forman la población activa?",
+    "indicator": "Población activa (EPA, media anual)",
+    "note": "Número de personas de 16 o más años que trabajan o buscan empleo (ocupados más parados), en miles de personas. Media anual de una encuesta: no son los últimos datos trimestrales. No se hacen contrastes de significación.",
+    "basis": "Activos de 16 o más años (ocupados + parados, EPA), en miles de personas; media anual. Denominador de la tasa de paro.",
+    "table_title": "Activos por grupo de edad, sexo y comunidad autónoma. Valores absolutos",
+    "theme": "Empleo",
+    "frequency": "anual",
+    "unit": "miles de personas",
+    "measures": [
+      {
+        "id": "paro",
+        "label": "Tasa de paro (%)"
+      },
+      {
+        "id": "paro-parados",
+        "label": "Personas paradas"
+      },
+      {
+        "id": "paro-activos",
+        "label": "Población activa"
+      }
+    ],
+    "series": [
+      {
+        "code": "EPA634675",
+        "name": "Total Nacional. Ambos sexos. Total. Activos. Valor absoluto.",
+        "territory": "España",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA634753",
+        "name": "Total Nacional. Hombres. Total. Activos. Valor absoluto.",
+        "territory": "España",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA634831",
+        "name": "Total Nacional. Mujeres. Total. Activos. Valor absoluto.",
+        "territory": "España",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653813",
+        "name": "Total. Ambos sexos. Andalucía. Activos. Valor absoluto.",
+        "territory": "Andalucía",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653927",
+        "name": "Total. Hombres. Andalucía. Activos. Valor absoluto.",
+        "territory": "Andalucía",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654041",
+        "name": "Total. Mujeres. Andalucía. Activos. Valor absoluto.",
+        "territory": "Andalucía",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653819",
+        "name": "Total. Ambos sexos. Aragón. Activos. Valor absoluto.",
+        "territory": "Aragón",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653933",
+        "name": "Total. Hombres. Aragón. Activos. Valor absoluto.",
+        "territory": "Aragón",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654052",
+        "name": "Total. Mujeres. Aragón. Activos. Valor absoluto.",
+        "territory": "Aragón",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653825",
+        "name": "Total. Ambos sexos. Asturias, Principado de. Activos. Valor absoluto.",
+        "territory": "Asturias, Principado de",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653939",
+        "name": "Total. Hombres. Asturias, Principado de. Activos. Valor absoluto.",
+        "territory": "Asturias, Principado de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654058",
+        "name": "Total. Mujeres. Asturias, Principado de. Activos. Valor absoluto.",
+        "territory": "Asturias, Principado de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653831",
+        "name": "Total. Ambos sexos. Balears, Illes. Activos. Valor absoluto.",
+        "territory": "Balears, Illes",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653945",
+        "name": "Total. Hombres. Balears, Illes. Activos. Valor absoluto.",
+        "territory": "Balears, Illes",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654064",
+        "name": "Total. Mujeres. Balears, Illes. Activos. Valor absoluto.",
+        "territory": "Balears, Illes",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653837",
+        "name": "Total. Ambos sexos. Canarias. Activos. Valor absoluto.",
+        "territory": "Canarias",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653951",
+        "name": "Total. Hombres. Canarias. Activos. Valor absoluto.",
+        "territory": "Canarias",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654070",
+        "name": "Total. Mujeres. Canarias. Activos. Valor absoluto.",
+        "territory": "Canarias",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653843",
+        "name": "Total. Ambos sexos. Cantabria. Activos. Valor absoluto.",
+        "territory": "Cantabria",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653957",
+        "name": "Total. Hombres. Cantabria. Activos. Valor absoluto.",
+        "territory": "Cantabria",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654076",
+        "name": "Total. Mujeres. Cantabria. Activos. Valor absoluto.",
+        "territory": "Cantabria",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653855",
+        "name": "Total. Ambos sexos. Castilla - La Mancha. Activos. Valor absoluto.",
+        "territory": "Castilla - La Mancha",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653969",
+        "name": "Total. Hombres. Castilla - La Mancha. Activos. Valor absoluto.",
+        "territory": "Castilla - La Mancha",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654049",
+        "name": "Total. Mujeres. Castilla - La Mancha. Activos. Valor absoluto.",
+        "territory": "Castilla - La Mancha",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653849",
+        "name": "Total. Ambos sexos. Castilla y León. Activos. Valor absoluto.",
+        "territory": "Castilla y León",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653963",
+        "name": "Total. Hombres. Castilla y León. Activos. Valor absoluto.",
+        "territory": "Castilla y León",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654082",
+        "name": "Total. Mujeres. Castilla y León. Activos. Valor absoluto.",
+        "territory": "Castilla y León",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653861",
+        "name": "Total. Ambos sexos. Cataluña. Activos. Valor absoluto.",
+        "territory": "Cataluña",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653975",
+        "name": "Total. Hombres. Cataluña. Activos. Valor absoluto.",
+        "territory": "Cataluña",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654088",
+        "name": "Total. Mujeres. Cataluña. Activos. Valor absoluto.",
+        "territory": "Cataluña",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653915",
+        "name": "Total. Ambos sexos. Ceuta. Activos. Valor absoluto.",
+        "territory": "Ceuta",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654029",
+        "name": "Total. Hombres. Ceuta. Activos. Valor absoluto.",
+        "territory": "Ceuta",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654142",
+        "name": "Total. Mujeres. Ceuta. Activos. Valor absoluto.",
+        "territory": "Ceuta",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653867",
+        "name": "Total. Ambos sexos. Comunitat Valenciana. Activos. Valor absoluto.",
+        "territory": "Comunitat Valenciana",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653981",
+        "name": "Total. Hombres. Comunitat Valenciana. Activos. Valor absoluto.",
+        "territory": "Comunitat Valenciana",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654094",
+        "name": "Total. Mujeres. Comunitat Valenciana. Activos. Valor absoluto.",
+        "territory": "Comunitat Valenciana",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653873",
+        "name": "Total. Ambos sexos. Extremadura. Activos. Valor absoluto.",
+        "territory": "Extremadura",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653987",
+        "name": "Total. Hombres. Extremadura. Activos. Valor absoluto.",
+        "territory": "Extremadura",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654100",
+        "name": "Total. Mujeres. Extremadura. Activos. Valor absoluto.",
+        "territory": "Extremadura",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653879",
+        "name": "Total. Ambos sexos. Galicia. Activos. Valor absoluto.",
+        "territory": "Galicia",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653993",
+        "name": "Total. Hombres. Galicia. Activos. Valor absoluto.",
+        "territory": "Galicia",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654106",
+        "name": "Total. Mujeres. Galicia. Activos. Valor absoluto.",
+        "territory": "Galicia",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653885",
+        "name": "Total. Ambos sexos. Madrid, Comunidad de. Activos. Valor absoluto.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653999",
+        "name": "Total. Hombres. Madrid, Comunidad de. Activos. Valor absoluto.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654112",
+        "name": "Total. Mujeres. Madrid, Comunidad de. Activos. Valor absoluto.",
+        "territory": "Madrid, Comunidad de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653921",
+        "name": "Total. Ambos sexos. Melilla. Activos. Valor absoluto.",
+        "territory": "Melilla",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654035",
+        "name": "Total. Hombres. Melilla. Activos. Valor absoluto.",
+        "territory": "Melilla",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654148",
+        "name": "Total. Mujeres. Melilla. Activos. Valor absoluto.",
+        "territory": "Melilla",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653891",
+        "name": "Total. Ambos sexos. Murcia, Región de. Activos. Valor absoluto.",
+        "territory": "Murcia, Región de",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654005",
+        "name": "Total. Hombres. Murcia, Región de. Activos. Valor absoluto.",
+        "territory": "Murcia, Región de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654118",
+        "name": "Total. Mujeres. Murcia, Región de. Activos. Valor absoluto.",
+        "territory": "Murcia, Región de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653897",
+        "name": "Total. Ambos sexos. Navarra, Comunidad Foral de. Activos. Valor absoluto.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654011",
+        "name": "Total. Hombres. Navarra, Comunidad Foral de. Activos. Valor absoluto.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654124",
+        "name": "Total. Mujeres. Navarra, Comunidad Foral de. Activos. Valor absoluto.",
+        "territory": "Navarra, Comunidad Foral de",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653903",
+        "name": "Total. Ambos sexos. País Vasco. Activos. Valor absoluto.",
+        "territory": "País Vasco",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654017",
+        "name": "Total. Hombres. País Vasco. Activos. Valor absoluto.",
+        "territory": "País Vasco",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654130",
+        "name": "Total. Mujeres. País Vasco. Activos. Valor absoluto.",
+        "territory": "País Vasco",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA653909",
+        "name": "Total. Ambos sexos. Rioja, La. Activos. Valor absoluto.",
+        "territory": "Rioja, La",
+        "category": "Ambos sexos",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654023",
+        "name": "Total. Hombres. Rioja, La. Activos. Valor absoluto.",
+        "territory": "Rioja, La",
+        "category": "Hombres",
+        "unit_id": 3,
+        "scale_id": 4
+      },
+      {
+        "code": "EPA654136",
+        "name": "Total. Mujeres. Rioja, La. Activos. Valor absoluto.",
+        "territory": "Rioja, La",
+        "category": "Mujeres",
+        "unit_id": 3,
+        "scale_id": 4
       }
     ]
   }

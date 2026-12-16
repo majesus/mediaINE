@@ -20,7 +20,7 @@ run()                      # consola en el navegador; R consulta y valida la API
 run(host = "0.0.0.0")      # accesible desde el móvil en la misma red local
 run(mode = "webr")         # versión en la que R se ejecuta dentro del navegador (webR)
 
-ine_catalog()              # 148 series admitidas
+ine_catalog()              # 268 series admitidas
 ine_series(c("EPA667825", "EPA667687"), n = 8)  # data.frame con procedencia
 ine_series("IPC290750", source = "local")         # copia local incluida, sin red
 build_webr_site("_site")   # sitio estático publicable (por ejemplo, GitHub Pages)

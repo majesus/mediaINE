@@ -28,7 +28,7 @@ cubre este uso.
 
 ## Mantenimiento
 
-- Si se amplía el catálogo, regenera la lista con `python worker/build_series.py` y vuelve a pegar `series.js` en Cloudflare.
+- Si se amplía el catálogo, regenera la lista con `python worker/build_series.py` y vuelve a pegar `series.js` en Cloudflare. Hasta que se haga, la demo webR rechaza las series nuevas (por ejemplo, las de parados y activos de la EPA, incorporadas el 16 de diciembre de 2026).
 - Pruebas (sin red): `node tests/test_worker.mjs` (comprueba además que `series.js` coincide con `catalog.json`).
 - Privacidad: los datos pasan por Cloudflare, que puede registrar datos técnicos de conexión según su política. El aviso legal de la demo lo indica cuando el intermediario está activo.
 

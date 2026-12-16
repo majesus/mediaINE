@@ -53,6 +53,8 @@ transform_series <- function(raw, entry, spec, limit, url, extracted_at) {
     } else {
       if (identical(entry$unit, "personas") && (value < 0 || value != trunc(value)))
         validation_error("Recuento de personas no v\u00e1lido")
+      if (identical(entry$unit, "miles de personas") && value < 0)
+        validation_error("Cifra de personas no v\u00e1lida")
       if (identical(entry$id, "paro") && !(value >= 0 && value <= 100))
         validation_error("Tasa de paro fuera del intervalo 0\u2013100")
       status <- if (is.numeric(flag) && length(flag) == 1L && !is.na(flag) && flag %in% 1:3)

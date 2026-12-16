@@ -68,7 +68,7 @@ fieldset label,.filter-label{font-size:10px;margin:14px 0 5px;letter-spacing:.13
 .filter-menu summary{min-height:42px;padding-top:9px;padding-bottom:9px}
 .actions{gap:8px}
 .settings .actions .primary{flex:1 1 100%;min-height:44px;font-size:13px}
-.measure-switch button{width:100%;min-height:44px}
+.measure-switch button{min-height:40px}#switch-measure{width:100%}#measure-group button{flex:1 1 auto}#measure-group>span{flex:1 0 100%}
 .settings details{margin-top:18px}
 
 /* Resultado */

@@ -5,6 +5,10 @@ const descriptiveAnalysis = (() => {
       method:"Cambio en personas = población actual − población de referencia. Cambio relativo = 100 × cambio / población de referencia, si la referencia es mayor que cero. Crecimiento medio anual equivalente = 100 × ((población final / población inicial)^(4 / trimestres transcurridos) − 1), solo con al menos cuatro trimestres de intervalo." },
     paro: { lag:1, frequency:"anual", unit:"%", comparison:"Año anterior",
       method:"Cambio en puntos porcentuales = tasa actual − tasa del año anterior. Brecha = tasa de mujeres − tasa de hombres del mismo territorio y año. Si hay dos brechas comparables, su cambio es la resta de ambas." },
+    "paro-parados": { lag:1, frequency:"anual", unit:"miles de personas", comparison:"Año anterior",
+      method:"Cambio en miles de personas = cifra actual − cifra del año anterior. Cambio relativo = 100 × cambio / cifra del año anterior, si esta es mayor que cero. Son medias anuales de una encuesta, sin contraste de significación." },
+    "paro-activos": { lag:1, frequency:"anual", unit:"miles de personas", comparison:"Año anterior",
+      method:"Cambio en miles de personas = cifra actual − cifra del año anterior. Cambio relativo = 100 × cambio / cifra del año anterior, si esta es mayor que cero. Son medias anuales de una encuesta, sin contraste de significación." },
     "ipc-mensual": { lag:1, frequency:"mensual", unit:"%", comparison:"Mes anterior",
       method:"Cambio en puntos porcentuales = variación mensual del mes actual − variación mensual del mes anterior. No es la inflación interanual ni la variación acumulada." },
     ipc: { lag:1, frequency:"mensual", unit:"%", comparison:"Mes anterior",
@@ -51,9 +55,9 @@ const descriptiveAnalysis = (() => {
       const current=point(s.points.find(p=>p.order===end.order));
       const reference=point(s.points.find(p=>p.order===prev));
       const change=current && reference ? n(current.value-reference.value) : null;
-      const relative=kind==="poblacion" && change!==null && reference.value>0 ? n(100*change/reference.value) : null;
+      const relative=(kind==="poblacion"||kind==="paro-parados"||kind==="paro-activos") && change!==null && reference.value>0 ? n(100*change/reference.value) : null;
       return {id:s.series,label:s.label??(single?s.category:s.territory+" · "+s.category),current,reference,change,unit,relative,
-        window:kind==="paro"||kind==="ipc"||kind==="ipc-mensual"?windowStats(s,end):null,
+        window:kind!=="poblacion"?windowStats(s,end):null,
         growth:kind==="poblacion"?growth(s,end):null};
     });
     let gap=null;

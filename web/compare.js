@@ -7,7 +7,7 @@ const territorialComparison = (() => {
   const usable = p => p && typeof p.value === "number" && Number.isFinite(p.value);
   // entries: [{territory, series, point, error?}] con una entrada por territorio, España incluida.
   function compute(kind, entries, selected) {
-    if (!["paro","poblacion"].includes(kind)) return null;
+    if (!["paro","poblacion","paro-parados","paro-activos"].includes(kind)) return null;
     const nat = entries.find(e => e.territory === NATIONAL);
     const national = usable(nat?.point) ? {value:nat.point.value, status:nat.point.status, status_code:nat.point.status_code, series:nat.series} : null;
     const regions = entries.filter(e => e.territory !== NATIONAL);
@@ -23,7 +23,7 @@ const territorialComparison = (() => {
       return {territory:e.territory, series:e.series, value:v, status:ok ? e.point.status : null,
         status_code:ok ? e.point.status_code : null,
         difference:kind==="paro" && ok && national ? n(v - national.value) : null,
-        share:kind==="poblacion" && ok && national && national.value > 0 ? n(100 * v / national.value) : null,
+        share:kind!=="paro" && ok && national && national.value > 0 ? n(100 * v / national.value) : null,
         rank:complete && ok ? 1 + present.filter(o => o.point.value > v).length : null};
     }).sort((a,b) => (a.value===null)-(b.value===null) || (b.value ?? 0) - (a.value ?? 0) || a.territory.localeCompare(b.territory,"es"));
     const observed = [national, ...rows.filter(r => r.value !== null)].filter(Boolean);
@@ -32,7 +32,9 @@ const territorialComparison = (() => {
       inference:"descriptiva",
       method:kind === "paro"
         ? "Diferencia = tasa del territorio − tasa de España, en puntos porcentuales, para el mismo periodo. Posición = 1 + número de territorios con tasa mayor; solo se calcula si están las 19 unidades."
-        : "Peso = 100 × población del territorio / población de España, en el mismo periodo. Posición = 1 + número de territorios con más población; solo se calcula si están las 19 unidades."};
+        : kind === "poblacion"
+        ? "Peso = 100 × población del territorio / población de España, en el mismo periodo. Posición = 1 + número de territorios con más población; solo se calcula si están las 19 unidades."
+        : "Peso = 100 × cifra del territorio / cifra de España, en el mismo periodo (medias anuales de una encuesta). Posición = 1 + número de territorios con cifra mayor; solo se calcula si están las 19 unidades."};
   }
   function reconcile(item, end, entries) {
     const entry=entries.find(e=>e.territory===item.territory);
