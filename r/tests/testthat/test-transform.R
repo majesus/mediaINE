@@ -6,10 +6,10 @@ tr <- function(rows, limit = 4L) {
   mediaINE:::transform_series(payload(h$spec, rows), h$entry, h$spec, limit, "url", "utc")
 }
 
-test_that("el catálogo tiene 148 series coherentes", {
+test_that("el catálogo tiene 268 series coherentes", {
   cat <- ine_catalog()
-  expect_identical(nrow(cat), 148L)
-  expect_identical(as.vector(table(factor(cat$id, unique(cat$id)))), c(60L, 60L, 14L, 14L))
+  expect_identical(nrow(cat), 268L)
+  expect_identical(as.vector(table(factor(cat$id, unique(cat$id)))), c(60L, 60L, 14L, 14L, 60L, 60L))
   expect_false(anyDuplicated(cat$code) > 0)
   expect_identical(nrow(ine_presets()), 9L)
   expect_true(all(ine_presets()$code %in% cat$code))

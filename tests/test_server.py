@@ -30,10 +30,10 @@ class Tests(unittest.TestCase):
         return transform(payload(self.spec, rows), self.entry, self.spec, limit, "url", "utc")
 
     def test_catalog(self):
-        self.assertEqual(len(SERIES), 148)
+        self.assertEqual(len(SERIES), 268)
         self.assertEqual(len(SERIES), sum(len(e["series"]) for e in CATALOG))
-        pop, epa, ipc, ipcm = CATALOG
-        self.assertEqual([len(x["series"]) for x in CATALOG], [60, 60, 14, 14])
+        pop, epa, ipc, ipcm, parados, activos = CATALOG
+        self.assertEqual([len(x["series"]) for x in CATALOG], [60, 60, 14, 14, 60, 60])
         self.assertEqual({s["territory"] for s in pop["series"]}, {s["territory"] for s in epa["series"]})
         for territory in {s["territory"] for s in pop["series"]}:
             self.assertEqual({s["category"] for s in pop["series"] if s["territory"] == territory}, {"Total", "Hombres", "Mujeres"})
@@ -51,7 +51,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(ipcm["sibling"]["id"], ipc["id"])
         for e in CATALOG:
             self.assertEqual(len(e["series"]), len({(s["territory"], s["category"]) for s in e["series"]}))
-            self.assertTrue(all(s["scale_id"] == 1 for s in e["series"]))
+            self.assertTrue(all(s["scale_id"] == (4 if e["id"] in ("paro-parados", "paro-activos") else 1) for s in e["series"]))
+        for e in (parados, activos):
+            self.assertEqual((e["unit"], e["frequency"], e["table"]), ("miles de personas", "anual", 66053 if e is parados else 66021))
+            self.assertEqual([(s["territory"], s["category"]) for s in e["series"]], [(s["territory"], s["category"]) for s in epa["series"]])
+            self.assertEqual([m["id"] for m in e["measures"]], ["paro", "paro-parados", "paro-activos"])
+        self.assertEqual([m["id"] for m in epa["measures"]], ["paro", "paro-parados", "paro-activos"])
 
     def test_nine_guided_views_without_upstream(self):
         with patch("server.ine_fetch") as fake:

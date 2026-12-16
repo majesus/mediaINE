@@ -57,13 +57,13 @@ with sync_playwright() as pw:
         expect(page.locator("#territory")).to_be_disabled()
         assert not queries
         search=page.locator("#search")
-        expect(page.locator("#available-count")).to_have_text("148 series")
+        expect(page.locator("#available-count")).to_have_text("268 series")
         page.locator("#browse-catalog").click()
-        expect(page.get_by_role("option").and_(page.locator(".catalog-option"))).to_have_count(148)
+        expect(page.get_by_role("option").and_(page.locator(".catalog-option"))).to_have_count(268)
         search.press("Escape")
         expect(page.locator("#catalog-options")).to_be_hidden()
         search.fill("España")
-        expect(page.locator(".catalog-option")).to_have_count(34)
+        expect(page.locator(".catalog-option")).to_have_count(40)
         assert a.count()==9
         search.fill("tasa de paro")
         expect(page.locator(".catalog-option")).to_have_count(60)
@@ -86,10 +86,12 @@ with sync_playwright() as pw:
         expect(page.locator("#mode")).to_have_text("INE · Copia local")
         assert queries == []
         search.fill("población murcia mujeres")
-        expect(page.locator(".catalog-option")).to_have_count(1)
-        code=page.locator(".catalog-option").get_attribute("data-code")
+        expect(page.locator(".catalog-option")).to_have_count(2)  # residentes y población activa
+        option=page.locator(".catalog-option", has_text="Población residente")
+        expect(option).to_have_count(1)
+        code=option.get_attribute("data-code")
         with page.expect_request(lambda r: "/api/series?" in r.url) as live:
-            page.locator(".catalog-option").click()
+            option.click()
         assert code in live.value.url
         expect(page.locator("#territory")).to_have_value("Murcia, Región de")
         expect(page.locator("#category-summary")).to_contain_text("Mujeres")

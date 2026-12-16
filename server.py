@@ -81,6 +81,8 @@ def transform(raw, entry, spec, limit, url, extracted_at):
         else:
             if entry["unit"] == "personas" and (value < 0 or value != int(value)):
                 raise ValueError("Recuento de personas no válido")
+            if entry["unit"] == "miles de personas" and value < 0:
+                raise ValueError("Cifra de personas no válida")
             if entry["id"] == "paro" and not 0 <= value <= 100:
                 raise ValueError("Tasa de paro fuera del intervalo 0–100")
             status = {1: "Definitivo", 2: "Provisional", 3: "Avance"}.get(flag, "Estado no reconocido")
