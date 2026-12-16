@@ -167,6 +167,7 @@ def run(args, get=fetch):
         out["emparejadas"].append({"tasa": rate.get("COD"), "nombre_tasa": rate.get("Nombre"),
                                    "parados": u.get("COD"), "nombre_parados": u.get("Nombre"),
                                    "activos": a.get("COD"), "nombre_activos": a.get("Nombre"),
+                                   "unidad_id_parados": u.get("FK_Unidad"), "unidad_id_activos": a.get("FK_Unidad"),
                                    "unidad_parados": names.get(u.get("FK_Unidad"), f"id {u.get('FK_Unidad')}"),
                                    "unidad_activos": names.get(a.get("FK_Unidad"), f"id {a.get('FK_Unidad')}"),
                                    "escala_parados": u.get("FK_Escala"), "escala_activos": a.get("FK_Escala"), **result})
