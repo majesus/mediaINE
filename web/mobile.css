@@ -31,8 +31,9 @@ h1{font-size:clamp(58px,18vw,84px);line-height:.9;padding-top:.2em;letter-spacin
 #topics,#filters,#results{scroll-margin-top:calc(var(--bar) + 14px)}
 
 /* Controles táctiles: 16 px evita el zoom automático de iOS */
-input,select,.filter-menu summary{font-size:16px}
-button,select,input[type=search]{min-height:44px}
+input,select{font-size:16px}
+.filter-menu summary{font-size:15px}
+button,select,input[type=search]{min-height:42px}
 input[type=search]{padding:10px 12px}
 select{padding:10px 10px;background-color:var(--cream)}
 .search-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
@@ -61,10 +62,10 @@ button:hover:not(:disabled){background:var(--cream);color:inherit}
 legend{font:400 32px/1 var(--display);letter-spacing:.01em;margin-bottom:6px}
 fieldset label,.filter-label{font-size:10px;margin:14px 0 5px;letter-spacing:.13em}
 #category,.pick-list{max-height:min(320px,46vh)}
-.filter-menu label{min-height:48px;font-size:15px;gap:12px}
+.filter-menu label{min-height:44px;font-size:14.5px;gap:12px}
 .filter-menu input{width:22px;height:22px;flex-basis:22px}
 .filter-menu input:checked::after{left:5.5px;top:1px;width:5px;height:10px}
-.filter-menu summary{min-height:48px;padding-top:12px;padding-bottom:12px}
+.filter-menu summary{min-height:42px;padding-top:9px;padding-bottom:9px}
 .actions{gap:8px}
 .settings .actions .primary{flex:1 1 100%;min-height:44px;font-size:13px}
 .measure-switch button{width:100%;min-height:44px}

@@ -347,13 +347,13 @@ function describeChanges(data) {
   $("descriptive-rows").replaceChildren(...shown.map(row=>{
     const tr=el("tr",""), title=el("th",row.label); title.scope="row"; tr.append(title);
     const level=kind==="poblacion"?"":row===gap?" pp":" %";
-    const changeSuffix=row.unit==="pp"?" pp":"";
-    for(const [text,sub] of [[row.reference?fmt.format(row.reference.value)+level:"—"],[row.current?fmt.format(row.current.value)+level:"—"],
-      [row.change==null?"—":signed(row.change)+changeSuffix,row.change==null||row.relative==null?"":"("+signed(row.relative)+" %)"]]) {
-      const td=el("td",text);td.className="num";
-      if(sub) { const note=el("span",sub); note.className="sub"; td.append(note); }
-      tr.append(td);
-    }
+    const cells=[row.reference?fmt.format(row.reference.value)+level:"—",row.current?fmt.format(row.current.value)+level:"—"];
+    for(const text of cells) { const td=el("td",text); td.className="num"; tr.append(td); }
+    const rate=row.relative==null, amount=rate?row.change:row.relative;
+    const td=el("td",amount==null?"—":(amount>0?"▲ ":amount<0?"▼ ":"● ")+signed(amount)+(rate?" pp":" %"));
+    td.className="num change";
+    if(amount!=null&&!rate) td.title="Cambio absoluto: "+signed(row.change)+(row.unit==="pp"?" pp":"");
+    tr.append(td);
     return tr;
   }));
   const notices=["Diferencias descriptivas, sin contraste de significación."];
@@ -421,7 +421,7 @@ function windowNotes(data, fq) {
 }
 const territorialConfig = {
   paro: {value:"Tasa (%)", extra:"Dif. con España (pp)", rank:"1 = tasa más alta"},
-  poblacion: {value:"Personas", extra:"Peso sobre España (%)", rank:"1 = más población"}
+  poblacion: {value:"Personas", extra:"Peso (%)", rank:"1 = más población"}
 };
 function clearTerritorial() {
   if (territorialCtl) territorialCtl.abort();
