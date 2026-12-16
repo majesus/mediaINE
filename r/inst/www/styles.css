@@ -104,7 +104,9 @@ th{border-bottom:var(--rule-sub) solid var(--dark);font-size:11px;text-transform
 .chart-hit:focus{outline:none}
 .chart-hit:focus-visible{outline:none;stroke:#8B0B1F;stroke-width:1;stroke-dasharray:3 3}
 .descriptive td,td.num,th.num{white-space:nowrap}
-@media(max-width:420px){table{font-size:12px}th,td{padding:4px;overflow-wrap:anywhere}.descriptive td,td.num,th.num{overflow-wrap:normal}.descriptive th,.descriptive td{padding:5px 3px}th{font-size:10px}}
+td .sub{display:block;font-size:.86em;color:var(--slate)}
+th[scope=row]{word-break:normal;hyphens:none}
+@media(max-width:420px){table{font-size:12px}th,td{padding:4px;overflow-wrap:break-word}.descriptive td,td.num,th.num{overflow-wrap:normal}.descriptive th,.descriptive td{padding:5px 3px}th{font-size:10px}}
 #catalog-options{max-height:min(350px,48vh);overflow:auto;border:1px solid #878178;border-top:3px solid var(--dark);overscroll-behavior:contain}
 .catalog-option{cursor:pointer;background:var(--white);padding:9px 13px;border-bottom:1px solid var(--border);line-height:1.26}
 .catalog-option small{display:block;color:var(--slate);margin-top:3px;font-size:12px}
@@ -156,6 +158,7 @@ tbody tr:nth-child(even) td,tbody tr:nth-child(even) th[scope=row]{background:rg
 #territorial-table tr.is-selected th,#territorial-table tr.is-selected td{background:rgba(200,16,46,.09);font-weight:700}
 #territorial-table tr.is-selected td:first-child{box-shadow:inset 3px 0 var(--accent)}
 #territorial-table tr.national-row th,#territorial-table tr.national-row td{border-bottom:2px solid var(--dark);font-weight:700}
+@media(max-width:360px){#territorial-table{font-size:11px}#territorial-table th,#territorial-table td{padding:4px 2px}#territorial-table td.num{white-space:normal}}
 @media(max-width:560px){#territorial-table th:nth-child(5),#territorial-table td:nth-child(5){display:none}}
 .measure-switch{margin:8px 0 0}.measure-switch button{font-size:12px;min-height:36px;border-style:dashed}
 
