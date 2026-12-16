@@ -15,7 +15,7 @@ El flujo instala el paquete R de `r/` y ejecuta `mediaINE::build_webr_site()`, q
 ## Reglas al modificar la interfaz
 
 1. Edita solo `web/` y ejecuta `python r/tools/sync_web.py`; `tests/test_r_package.py` exige que `r/inst/www` sea idéntico.
-2. **Sube el parámetro `?v=N` en `web/index.html` de cada archivo que modifiques** (`styles.css`, `mobile.css`, `app.js`, `chart.js`, etc.). Es la única protección frente a la caché de Pages (hasta diez minutos) y del navegador; sin ella, los usuarios siguen viendo la versión anterior (ocurrió con la versión móvil el 14 de diciembre de 2026). Valores vigentes: `styles.css` 18, `mobile.css` 6, `app.js` 16, `chart.js` 6, `analysis.js` 5.
+2. **Sube el parámetro `?v=N` en `web/index.html` de cada archivo que modifiques** (`styles.css`, `mobile.css`, `app.js`, `chart.js`, etc.). Es la única protección frente a la caché de Pages (hasta diez minutos) y del navegador; sin ella, los usuarios siguen viendo la versión anterior (ocurrió con la versión móvil el 14 de diciembre de 2026). Valores vigentes: `styles.css` 19, `mobile.css` 6, `app.js` 17, `chart.js` 6, `analysis.js` 5.
 3. Tras fusionar, relanza «Publicar demo webR» y comprueba la página con recarga forzada (Ctrl+F5) o con `?v=2` en la dirección.
 
 ## Comprobación rápida
