@@ -63,7 +63,7 @@ th{border-bottom:var(--rule-sub) solid var(--dark);font-size:11px;text-transform
 @media(max-width:720px){.wrap{padding:15px 14px 28px}.layout,.choices{grid-template-columns:1fr}.panel{padding:12px}}
 .search-label{display:block;font-size:12px;font-weight:800;margin:8px 0 4px}
 .catalog-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}
-.catalog-search a,.to-filters{font-size:13px;font-weight:700}
+.catalog-search a{font-size:13px;font-weight:700}
 .choice{min-height:77px;padding-left:16px}
 .choice[aria-pressed=true]{padding-left:12px}
 .query-progress{border:1px solid var(--border);border-left:4px solid var(--accent);padding:11px 12px;background:var(--cream)}
@@ -75,8 +75,7 @@ th{border-bottom:var(--rule-sub) solid var(--dark);font-size:11px;text-transform
 .query-progress progress{display:block;width:100%;height:4px;accent-color:var(--accent)}
 .data-mode{display:inline-block;margin:0 0 7px;border:1px solid #fff;padding:1px 5px}
 #results,#filters{scroll-margin-top:12px}
-.to-filters{display:none}
-@media(max-width:720px){.catalog-search{grid-template-columns:1fr}.to-filters{display:inline}.choice{min-height:64px}}
+@media(max-width:720px){.catalog-search{grid-template-columns:1fr}.choice{min-height:64px}}
 @media(min-width:490px) and (max-width:720px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.query-progress progress{display:none}}
 .filter-label{display:block;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;margin:8px 0 3px}
@@ -146,7 +145,7 @@ tbody tr:nth-child(even) td,tbody tr:nth-child(even) th[scope=row]{background:rg
 .cite p{margin:0 0 8px;font-size:13px;overflow-wrap:anywhere;user-select:all}
 .actions button{min-height:40px}
 @media print{
-  .skip,.footer-link,.legal,.choose,.settings,.actions,.to-filters,.figure-foot button,#progress,.catalog-external{display:none!important}
+  .skip,.footer-link,.legal,.choose,.settings,.actions,.figure-foot button,#progress,.catalog-external{display:none!important}
   body{background:#fff}.layout{display:block}.panel{border:0;padding:0}
   .headline{background:none;color:#000;border:2px solid #000}.delta{border-color:#000}
 }
