@@ -107,12 +107,13 @@ def run(args, get=fetch):
         tables = {"parados": [], "activos": []}
         for t in args.tablas:
             tables["parados"].append({"id": t, "nombre": "(indicada por el usuario)"})
-            tables["activos"].append({"id": t, "nombre": "(indicada por el usuario)"})
+            tables["activos"].append({"id": t, "nombre": "(indicada por el usuario)"})  # cada tabla se usa solo donde empareja
     else:
         tables = candidate_tables(get("TABLAS_OPERACION/EPA"))
     out["candidatas"] = tables
     names = units(get)
-    best = {}
+    merged = {"parados": {}, "activos": {}}
+    used = {"parados": [], "activos": []}
     for kind, head in (("parados", ["parad"]), ("activos", ["activ"])):
         for table in tables[kind]:
             try:
@@ -120,18 +121,19 @@ def run(args, get=fetch):
             except Exception as error:
                 out.setdefault("errores", []).append(f"Tabla {table['id']}: {error}")
                 continue
+            # solo cifras absolutas: se descartan las series cuya unidad es un porcentaje
+            series = [x for x in series if "orcentaje" not in str(names.get(x.get("FK_Unidad"), ""))]
             index = index_by_tail(series, head)
-            hits = 0
-            for rate in rates:
-                tail = tuple(plain(p) for p in segments(rate.get("Nombre"))[1:])
-                if match(tail, index):
-                    hits += 1
-            if hits and hits > best.get(kind, (0,))[0]:
-                best[kind] = (hits, table, index, series)
-    if len(best) < 2:
+            hits = sum(1 for rate in rates if match(tuple(plain(p) for p in segments(rate.get("Nombre"))[1:]), index))
+            if hits:
+                used[kind].append({**table, "series_emparejadas": hits})
+                for key, values in index.items():
+                    merged[kind].setdefault(key, []).extend(values)
+    if not (used["parados"] and used["activos"]):
         out["resultado"] = "No se encontraron tablas de parados y de activos que se emparejen con la tasa. Indique los números de tabla con --tablas."
         return out
-    (_, tp, ip, _), (_, ta, ia, _) = best["parados"], best["activos"]
+    ip, ia = merged["parados"], merged["activos"]
+    tp, ta = used["parados"], used["activos"]
     failures = 0
     for rate in rates:
         tail = tuple(plain(p) for p in segments(rate.get("Nombre"))[1:])
