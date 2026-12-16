@@ -515,17 +515,25 @@ function renderTerritorial(data, item, end, entries) {
     const th = el("th", name); th.scope = "row";
     const cells = [el("td", pos), th, el("td", value), el("td", extra), el("td", status || "—")];
     cells[0].className = "num"; cells[2].className = "num"; cells[3].className = "num";
-    const mobileStatus=el("span",status || "—");
-    mobileStatus.className="regional-status";
-    cells[2].append(mobileStatus);
+    if(status!==""){
+      const mobileStatus=el("span",status || "—");
+      mobileStatus.className="regional-status";
+      cells[2].append(mobileStatus);
+    }
     tr.append(cells[0], cells[1], cells[2], cells[3], cells[4]);
     return tr;
   };
   const stat = r => r.status_code === 1 ? r.status : r.status ? "○ "+r.status : "—";
   const extra = r => data.kind === "paro" ? (r.difference === null ? "—" : sg2(r.difference)+" pp") : (r.share === null ? "—" : p2(r.share));
-  if (data.national) rows.push(make("—", "España", level(data.national.value), data.kind === "paro" ? "—" : "100 %", stat(data.national), "national-row"));
+  const withValue=[...(data.national?[data.national]:[]),...data.rows.filter(r=>r.value!==null)];
+  const statuses=new Set(withValue.map(stat));
+  const uniform=statuses.size===1, shared=uniform?[...statuses][0]:null;
+  $("territorial-table").classList.toggle("uniform-status",uniform);
+  if (uniform) $("territorial-caption").textContent+=" · Estado de todos los datos: "+shared.replace(/^○ /,"").toLowerCase();
+  const st=r=>uniform?"":stat(r);
+  if (data.national) rows.push(make("—", "España", level(data.national.value), data.kind === "paro" ? "—" : "100 %", st(data.national), "national-row"));
   for (const r of data.rows) rows.push(make(r.rank === null ? "—" : String(r.rank), T2(r.territory),
-    r.value === null ? "—" : level(r.value), extra(r), r.value === null ? "Sin dato" : stat(r), r.territory === item.territory ? "is-selected" : ""));
+    r.value === null ? "—" : level(r.value), extra(r), r.value === null ? "Sin dato" : st(r), r.territory === item.territory ? "is-selected" : ""));
   $("territorial-rows").replaceChildren(...rows);
   $("territorial-table").hidden = false;
   // Frase

@@ -84,7 +84,8 @@ with sync_playwright() as pw:
     for width in (320, 360, 560, 561, 1366):
         page.set_viewport_size({"width": width, "height": 760})
         row = page.locator("#territorial-rows tr").first
-        assert row.inner_text().count("Provisional") == 1
+        assert row.inner_text().count("Provisional") == 0
+        expect(page.locator("#territorial-caption")).to_contain_text("Estado de todos los datos: provisional")
         assert page.evaluate("document.documentElement.scrollWidth") <= width
     data = download(page)["territorial_comparison"]
     assert data["period"] == "2025" and data["reconciliation"]["discrepancy"]
