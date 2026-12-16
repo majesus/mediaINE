@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     expect(page.locator("#window-notes")).to_contain_text("crecimiento medio anual equivalente")
     fail["on"] = False
     page.locator("#compare-territory").click()
-    expect(page.locator("#territorial-extra-head")).to_have_text("Peso sobre España (%)")
+    expect(page.locator("#territorial-extra-head")).to_have_text("Peso (%)")
     # Cambiar de consulta limpia la comparación.
     page.locator('[data-id="ipc-general"]').click()
     expect(page.locator("#territorial")).to_be_hidden()
