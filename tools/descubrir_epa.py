@@ -53,29 +53,39 @@ def candidate_tables(tables):
     return found
 
 
+# Palabras que nombran la medida o la unidad, no una dimensión; el INE las coloca en posiciones distintas según la serie.
+MEASURE = {"tasa de paro de la poblacion", "parados", "activos", "personas", "valor absoluto", "porcentaje"}
+ALIAS = {"16 y mas anos": "total"}  # el total por edad se rotula «Total» en la tasa y «16 y más años» en algunas tablas
+
+
+def key(name):
+    """Clave independiente del orden: conjunto de dimensiones (sexo, territorio, edad) de un nombre de serie."""
+    dims = {ALIAS.get(d, d) for d in (plain(p) for p in segments(name)) if d not in MEASURE}
+    return frozenset(dims)
+
+
 def index_by_tail(series, head_words):
-    """Indexa las series por el resto del nombre tras la primera frase (territorio, sexo, edad...)."""
+    """Indexa por clave las series cuyo nombre contiene la medida pedida («parados» o «activos»)."""
     index = {}
     for s in series:
-        parts = segments(s.get("Nombre"))
-        if parts and any(w in plain(parts[0]) for w in head_words):
-            index.setdefault(tuple(plain(p) for p in parts[1:]), []).append(s)
+        parts = {plain(p) for p in segments(s.get("Nombre"))}
+        if any(w in parts for w in head_words):
+            index.setdefault(key(s.get("Nombre")), []).append(s)
     return index
 
 
-ABSOLUTE = ("valor absoluto",)
-
-
 def match(tail, index):
-    """Serie cuyo nombre es exactamente `tail` (admite el sufijo «Valor absoluto»). Exige coincidencia única."""
-    found = [v for key in (tail, tail + ABSOLUTE) for v in index.get(key, [])]
+    """Serie con esa clave. Exige coincidencia única."""
+    found = index.get(tail, [])
     return found[0] if len(found) == 1 else None
 
 
 def match_any(tail, indexes):
-    """Busca en varias tablas; solo vale si una única tabla ofrece la serie (nunca se elige entre duplicados)."""
+    """Busca en varias tablas; con duplicados solo vale si todos los datos son idénticos (nunca se elige entre distintos)."""
     hits = [m for m in (match(tail, i) for i in indexes) if m]
-    return hits[0] if len(hits) == 1 else None
+    if hits and all(points(h) == points(hits[0]) for h in hits):
+        return hits[0]
+    return None
 
 
 def points(series):
@@ -120,7 +130,7 @@ def run(args, get=fetch):
     names = units(get)
     indexes = {"parados": [], "activos": []}
     used = {"parados": [], "activos": []}
-    for kind, head in (("parados", ["parad"]), ("activos", ["activ"])):
+    for kind, head in (("parados", ["parados"]), ("activos", ["activos"])):
         for table in tables[kind]:
             try:
                 series = get(f"DATOS_TABLA/{table['id']}?nult=12")
@@ -135,7 +145,7 @@ def run(args, get=fetch):
             # solo cifras absolutas: se descartan las series cuya unidad es un porcentaje
             series = [x for x in series if "orcentaje" not in str(names.get(x.get("FK_Unidad"), ""))]
             index = index_by_tail(series, head)
-            hits = sum(1 for rate in rates if match(tuple(plain(p) for p in segments(rate.get("Nombre"))[1:]), index))
+            hits = sum(1 for rate in rates if match(key(rate.get("Nombre")), index))
             if hits:
                 used[kind].append({**table, "series_emparejadas": hits})
                 indexes[kind].append(index)
@@ -147,7 +157,7 @@ def run(args, get=fetch):
     tp, ta = used["parados"], used["activos"]
     failures = 0
     for rate in rates:
-        tail = tuple(plain(p) for p in segments(rate.get("Nombre"))[1:])
+        tail = key(rate.get("Nombre"))
         u, a = match_any(tail, ip), match_any(tail, ia)
         if not (u and a):
             out["sin_pareja"].append({"tasa": rate.get("COD"), "nombre": rate.get("Nombre"), "parados": bool(u), "activos": bool(a)})

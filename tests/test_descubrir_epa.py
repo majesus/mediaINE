@@ -72,9 +72,21 @@ class DescubrirEpaTests(unittest.TestCase):
         self.assertEqual(out["emparejadas"][0]["parados"], "P1")
 
     def test_duplicate_in_two_tables_is_not_guessed(self):
+        otros = [serie("P1", "Parados. Ambos sexos. Total Nacional. Total.", [3001.0, 2850.0]), PARADOS[1]]
+        out = tool.run(Namespace(tablas=[1, 5, 2]), fake({72988: TASA, 1: PARADOS, 5: otros, 2: ACTIVOS}))
+        self.assertEqual([e["tasa"] for e in out["emparejadas"]], ["T2"])  # idéntica en ambas tablas
+        self.assertEqual([s["tasa"] for s in out["sin_pareja"]], ["T1"])  # difiere entre tablas: no se elige
+
+    def test_identical_duplicates_are_accepted(self):
         out = tool.run(Namespace(tablas=[1, 5, 2]), fake({72988: TASA, 1: PARADOS, 5: PARADOS, 2: ACTIVOS}))
-        self.assertEqual(len(out["emparejadas"]), 0)
-        self.assertEqual(len(out["sin_pareja"]), 2)
+        self.assertEqual(len(out["emparejadas"]), 2)
+
+    def test_matching_ignores_segment_order_and_total_alias(self):
+        parados = [serie("P1", "Total Nacional. Ambos sexos. 16 y más años. Parados. Personas.", [3000.0, 2850.0]), PARADOS[1]]
+        activos = [serie("A1", "Total Nacional. Ambos sexos. Total. Activos. Valor absoluto.", [30000.0, 30000.0]), ACTIVOS[1]]
+        out = tool.run(Namespace(tablas=None), fake({72988: TASA, 1: parados, 2: activos}))
+        self.assertEqual(out["emparejadas"][0]["parados"], "P1")
+        self.assertEqual(len(out["emparejadas"]), 2)
 
     def test_main_prints_every_table_used(self):
         import contextlib, io, tempfile
