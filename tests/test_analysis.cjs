@@ -100,3 +100,17 @@ const coverage=require("../web/analysis.js").coverage(pair,timeline(pair),4);
 assert.equal(coverage.common_periods,3);
 assert.equal(coverage.last_common_period,"2002");
 assert.deepEqual(coverage.series.map(x=>x.valid),[4,3]);
+
+// Composición: cambio en pp, sin cambio relativo; exige frecuencia conocida.
+{
+  const pts=(a,b)=>[{order:2023,period:"2023",value:a,status:"Definitivo",status_code:1},{order:2024,period:"2024",value:b,status:"Definitivo",status_code:1}];
+  const s={series:"X",category:"Mujeres",territory:"Aragón",frequency:"anual",unit:"%",table:"59238",points:pts(50.5,50.75)};
+  const r=require("../web/analysis.js").compute("composicion",[s],[{order:2023,period:"2023"},{order:2024,period:"2024"}]);
+  assert.equal(r.kind,"composicion");
+  assert.equal(r.rows[0].change,0.25);
+  assert.equal(r.rows[0].unit,"pp");
+  assert.equal(r.rows[0].relative,null);
+  assert.equal(r.reference_period,"2023");
+  assert.equal(require("../web/analysis.js").compute("composicion",[{...s,frequency:"semanal"}],[{order:2024,period:"2024"}]),null);
+  console.log("PASS: análisis de composición (puntos porcentuales)");
+}
