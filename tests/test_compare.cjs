@@ -61,3 +61,13 @@ assert.equal(check({...end,value:16}).discrepancy,true);
 assert.deepEqual(check({...end,status_code:2}).fields,["status_code"]);
 assert.equal(check({...end,period:"otro"}).discrepancy,null);
 assert.equal(check(null).discrepancy,null);
+
+// Composición (% sobre el total del territorio): se trata como tasa, con diferencias en puntos porcentuales.
+{
+  const c=compute("composicion",entries(vals),names[1]);
+  assert.equal(c.kind,"composicion");
+  assert.ok(c.rows.every(r=>r.share===null));
+  assert.equal(c.rows.find(r=>r.territory===names[1]).difference,Number((vals[1]-vals[0]).toFixed(10)));
+  assert.match(c.method,/mismo territorio y periodo/);
+  console.log("PASS: comparación territorial de composición (% sobre el total)");
+}

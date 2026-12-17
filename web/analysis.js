@@ -14,6 +14,10 @@ const descriptiveAnalysis = (() => {
     ipc: { lag:1, frequency:"mensual", unit:"%", comparison:"Mes anterior",
       method:"Cambio en puntos porcentuales = tasa interanual del mes actual − tasa interanual del mes anterior. No es la variación mensual de precios ni el aumento acumulado." }
   };
+  // Composición: 100 × categoría / total del mismo territorio y periodo (cociente calculado por mediaINE).
+  const composition = frequency => ({anual:{lag:1,comparison:"Año anterior"},trimestral:{lag:4,comparison:"Mismo trimestre del año anterior"}}[frequency]
+    ? {...{anual:{lag:1,comparison:"Año anterior"},trimestral:{lag:4,comparison:"Mismo trimestre del año anterior"}}[frequency],frequency,unit:"%",
+      method:"Porcentaje = 100 × cifra de la categoría / total publicado por el INE para el mismo territorio y periodo. Cambio en puntos porcentuales = porcentaje actual − porcentaje de referencia. No se calcula cambio relativo sobre un porcentaje." } : null);
   const n = value => value == null ? null : Number(value.toFixed(10));
   const usable = p => p && Number.isFinite(p.value);
   const point = p => usable(p) ? {period:p.period,value:p.value,status:p.status,status_code:p.status_code} : null;
@@ -44,7 +48,7 @@ const descriptiveAnalysis = (() => {
       annualized_percent:n(100*((cur.value/first.value)**(4/quarters)-1))};
   }
   function compute(kind, series, timeline) {
-    const policy=policies[kind], end=timeline.at(-1);
+    const policy=kind==="composicion"?composition(series[0]?.frequency):policies[kind], end=timeline.at(-1);
     if (!policy || !end || !series.length ||
         series.some(s=>s.frequency!==policy.frequency || s.unit!==policy.unit ||
           s.table!==series[0].table)) return null;

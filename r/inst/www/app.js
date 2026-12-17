@@ -57,6 +57,29 @@ function officialTotal() {
   const label = isEpa(selected.id) ? "Ambos sexos" : "Total";
   return categorySpecs().find(s => s.category === label) || null;
 }
+const totalLabel = () => isEpa(selected.id) ? "Ambos sexos" : "Total";
+function canShare() {
+  return !!selected && isGender() && selected.id!=="paro" && marked.size>0 && [...marked].every(c=>allSexes.includes(c));
+}
+const totalSpec = territory => selected.series.find(s => s.territory===territory && s.category===totalLabel()) || null;
+const roundN = v => Number(v.toFixed(10));
+// Cociente 100 × categoría / total del mismo territorio y periodo. Solo con ambos valores publicados y total > 0.
+function ratioPoint(a, b) {
+  if (!a) return null;
+  const ok = a.value!=null && b && b.value!=null && b.value>0;
+  if (!ok) return {order:a.order,period:a.period,value:null,status:a.value==null?a.status:"Sin dato del total",status_code:a.status_code};
+  const code = a.status_code===1 && b.status_code===1 ? 1 : (a.status_code!==1 ? a.status_code : b.status_code);
+  const text = code===1 ? "Definitivo" : (a.status_code!==1 ? a.status : b.status);
+  return {order:a.order,period:a.period,value:roundN(100*a.value/b.value),status:text,status_code:code};
+}
+function shareDataset(num, den) {
+  const byOrder = new Map(den.points.map(p=>[p.order,p]));
+  return {...num,unit:"%",indicator:num.indicator+" · % sobre el total del territorio",
+    points:num.points.map(p=>ratioPoint(p,byOrder.get(p.order))),
+    derived:{kind:"composicion",numerator:num.series,denominator:den.series,numerator_category:num.category,denominator_category:den.category,
+      denominator_name:den.official_series_name,denominator_url:den.series_url,denominator_api_url:den.api_url,denominator_extracted_at:den.extracted_at,
+      formula:"100 × cifra de «"+num.category+"» / cifra de «"+den.category+"», mismo territorio y mismo periodo"}};
+}
 function specs() {
   const total = officialTotal();
   if (view === "total" && total) return [total];
@@ -76,13 +99,16 @@ function syncSelection() {
     control.disabled = !control.checked && !fits(markedTerr.size, marked.size + 1);
   }
   $("category-summary").textContent = marked.size < 2 ? [...marked][0] || "Elige al menos una opción" : marked.size + " opciones seleccionadas";
-  const total = officialTotal();
-  if (!total) view = "series";
-  $("view-mode").hidden = !total;
+  const total = officialTotal(), share = canShare();
+  if (view === "total" && !total) view = "series";
+  if (view === "share" && !share) view = "series";
+  $("view-mode").hidden = !total && !share;
+  for (const option of $("display-mode").options) option.hidden = option.disabled = option.value==="total" ? !total : option.value==="share" ? !share : false;
   $("display-mode").value = view;
   refreshPicks();
   $("filter-note").textContent = isIpc(selected.id)
     ? "Compara hasta cuatro grupos. El índice general es una serie oficial, no la media de los grupos marcados."
+    : view==="share" ? "Cada porcentaje es la cifra de la categoría dividida por el total publicado por el INE para el mismo territorio y periodo (consulta dos series por territorio)."
     : total ? "El total es la serie publicada para ambos sexos en este territorio. No combina las tasas por media simple."
     : "Marca las series que quieras comparar, también de varios territorios (hasta cuatro series en total: territorios × opciones). Para agrupar hombres y mujeres, marca solo esas dos opciones.";
 }
@@ -315,6 +341,10 @@ function describeChanges(data) {
       (row.change>0?"sube ":"baja ")+changeFmt.format(Math.abs(row.change))+deltaUnit+
         (row.relative==null?"":" ("+signed(row.relative)+" %)");
   const sentences=[];
+  if (kind==="composicion") {
+    const have=rows.filter(r=>r.current);
+    if (have.length) sentences.push("En "+PL(data.current_period,fq)+", "+have.map(r=>r.label+": "+changeFmt.format(r.current.value)+" % del total del territorio").join("; ")+".");
+  }
   if (gap?.current) {
     const v=gap.current.value;
     sentences.push("En "+PL(gap.current.period,fq)+", la tasa de paro de las mujeres " +
@@ -350,7 +380,7 @@ function describeChanges(data) {
     }
   }
   $("descriptive-summary").textContent=sentences.join(" ");
-  $("descriptive-caption").textContent=data.comparison+" · "+(data.territory?T(data.territory):"Varios territorios")+(kind==="ipc"?" · Tasas interanuales":kind==="ipc-mensual"?" · Variaciones mensuales":kind==="poblacion"?" · Personas":"");
+  $("descriptive-caption").textContent=data.comparison+" · "+(data.territory?T(data.territory):"Varios territorios")+(kind==="ipc"?" · Tasas interanuales":kind==="ipc-mensual"?" · Variaciones mensuales":kind==="poblacion"?" · Personas":kind==="composicion"?" · % sobre el total del territorio":"");
   $("descriptive-prev").textContent=PL(data.reference_period,fq);
   $("descriptive-now").textContent=PL(data.current_period,fq);
   const shown=gap?[...rows,gap]:rows;
@@ -372,7 +402,9 @@ function describeChanges(data) {
   if(new Set(result.items.map(lastOf)).size>1)
     notices.push("Las series no terminan en el mismo periodo (último dato: "+result.items.map(s=>s.label+" "+(lastOf(s)?PL(lastOf(s),fq):"sin dato")).join("; ")+
       "). La comparación usa "+PL(data.current_period,fq)+" y "+PL(data.reference_period,fq)+" para todas; la serie sin dato en alguno de ellos muestra un guion: no se rellena ni se alinea con otro periodo.");
-  if(isEpa(kind)) notices.push("La EPA es una encuesta: sus cifras tienen error de muestreo, que el INE publica aparte y esta aplicación no incorpora. Una variación pequeña puede no reflejar un cambio real.");
+  if(kind==="composicion") notices.push("Cada porcentaje es la cifra de la categoría dividida por el total publicado por el INE para el mismo territorio y periodo: describe la composición del total, no una tasa ni un riesgo"+
+    (isEpa(selected.id)?" (el porcentaje de mujeres entre las personas "+(selected.id==="paro-parados"?"paradas":"activas")+" no es la tasa de paro o de actividad de las mujeres)":"")+". Los porcentajes de varios territorios son comparables porque comparten denominador definido; la diferencia se expresa en puntos porcentuales.");
+  if(isEpa(kind)||(kind==="composicion"&&isEpa(selected.id))) notices.push("La EPA es una encuesta: sus cifras tienen error de muestreo, que el INE publica aparte y esta aplicación no incorpora. Una variación pequeña puede no reflejar un cambio real.");
   const absent=rows.filter(r=>!r.current);
   if(isIpc(kind)&&absent.length) {
     for (const row of absent) {
@@ -433,8 +465,11 @@ const territorialConfig = {
   paro: {value:"Tasa (%)", extra:"Dif. con España (pp)", rank:"1 = tasa más alta"},
   poblacion: {value:"Personas", extra:"Peso (%)", rank:"1 = más población"},
   "paro-parados": {value:"Miles de personas", extra:"Peso (%)", rank:"1 = más parados"},
-  "paro-activos": {value:"Miles de personas", extra:"Peso (%)", rank:"1 = más activos"}
+  "paro-activos": {value:"Miles de personas", extra:"Peso (%)", rank:"1 = más activos"},
+  composicion: {value:"% del total", extra:"Dif. con España (pp)", rank:"1 = porcentaje más alto"}
 };
+const isRate = kind => kind==="paro"||kind==="composicion";
+const territorialKey = () => result?.derived ? "composicion" : selected.id;
 function clearTerritorial() {
   if (territorialCtl) territorialCtl.abort();
   territorialCtl = null;
@@ -449,17 +484,17 @@ function clearTerritorial() {
 }
 function setupTerritorial() {
   clearTerritorial();
-  const config = territorialConfig[selected.id];
+  const config = territorialConfig[territorialKey()];
   if (!config || result.items.length !== 1 || !result.timeline.length) return;
   const item = result.items[0];
   $("territorial").hidden = false;
   $("territorial-intro").textContent = "Compara «"+item.category+"» en "+PL(result.timeline.at(-1).period,item.frequency)+
-    " para los 19 territorios (17 comunidades autónomas, Ceuta y Melilla) y España. Consulta 20 series al INE en directo.";
+    " para los 19 territorios (17 comunidades autónomas, Ceuta y Melilla) y España. Consulta "+(result.derived?"40 series (categoría y total de cada territorio)":"20 series")+" al INE en directo.";
   $("compare-territory").textContent = "Comparar con las demás comunidades";
 }
 async function compareTerritories() {
-  if (!result || result.items.length !== 1 || !territorialConfig[selected.id]) return;
-  const kind = selected.id, item = result.items[0], count = +$("count").value, end = result.timeline.at(-1);
+  if (!result || result.items.length !== 1 || !territorialConfig[territorialKey()]) return;
+  const kind = territorialKey(), item = result.items[0], count = +$("count").value, end = result.timeline.at(-1);
   const list = selected.series.filter(s => s.category === item.category);
   const ctl = new AbortController();
   if (territorialCtl) territorialCtl.abort();
@@ -473,8 +508,14 @@ async function compareTerritories() {
   const entries = [];
   for (let i = 0; i < list.length; i += 5) {
     $("territorial-status").textContent = "Consultando "+Math.min(i+1,list.length)+"–"+Math.min(i+5,list.length)+" de "+list.length+" territorios…";
-    const batch = await Promise.allSettled(list.slice(i,i+5).map(async spec => validSeries(
-      await request("./api/series?"+new URLSearchParams({code:spec.code,n:count}),ctl.signal),spec,count)));
+    const fetchOne = async spec => validSeries(await request("./api/series?"+new URLSearchParams({code:spec.code,n:count}),ctl.signal),spec,count);
+    const batch = await Promise.allSettled(list.slice(i,i+5).map(async spec => {
+      if (kind!=="composicion") return fetchOne(spec);
+      const den = totalSpec(spec.territory);
+      if (!den) throw new Error("No existe la serie del total");
+      const [num, tot] = await Promise.all([fetchOne(spec), fetchOne(den)]);
+      return shareDataset(num, tot);
+    }));
     if (territorialCtl !== ctl) return;
     batch.forEach((outcome, j) => {
       const spec = list[i+j];
@@ -502,7 +543,7 @@ function renderTerritorial(data, item, end, entries) {
   const period = PL(end.period, fq);
   const f2 = new Intl.NumberFormat("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2});
   const p2 = v => f2.format(v)+" %", sg2 = v => (v>0?"+":"")+f2.format(v);
-  const level = data.kind === "paro" ? p2 : v => fmt.format(v);
+  const level = isRate(data.kind) ? p2 : v => fmt.format(v);
   const days = [...new Set(entries.map(e => e.extracted_at).filter(Boolean).map(d => d.slice(0,10)))].sort();
   $("territorial-status").textContent = "Comparación calculada con consulta en directo"+(days.length ? " · "+days.join(" / ")+" (UTC)" : "")+".";
   const reconciliation=data.reconciliation;
@@ -536,14 +577,14 @@ function renderTerritorial(data, item, end, entries) {
     return tr;
   };
   const stat = r => r.status_code === 1 ? r.status : r.status ? "○ "+r.status : "—";
-  const extra = r => data.kind === "paro" ? (r.difference === null ? "—" : sg2(r.difference)+" pp") : (r.share === null ? "—" : p2(r.share));
+  const extra = r => isRate(data.kind) ? (r.difference === null ? "—" : sg2(r.difference)+" pp") : (r.share === null ? "—" : p2(r.share));
   const withValue=[...(data.national?[data.national]:[]),...data.rows.filter(r=>r.value!==null)];
   const statuses=new Set(withValue.map(stat));
   const uniform=statuses.size===1, shared=uniform?[...statuses][0]:null;
   $("territorial-table").classList.toggle("uniform-status",uniform);
   if (uniform) $("territorial-caption").textContent+=" · Estado de todos los datos: "+shared.replace(/^○ /,"").toLowerCase();
   const st=r=>uniform?"":stat(r);
-  if (data.national) rows.push(make("—", "España", level(data.national.value), data.kind === "paro" ? "—" : "100 %", st(data.national), "national-row"));
+  if (data.national) rows.push(make("—", "España", level(data.national.value), isRate(data.kind) ? "—" : "100 %", st(data.national), "national-row"));
   for (const r of data.rows) rows.push(make(r.rank === null ? "—" : String(r.rank), T2(r.territory),
     r.value === null ? "—" : level(r.value), extra(r), r.value === null ? "Sin dato" : st(r), r.territory === item.territory ? "is-selected" : ""));
   $("territorial-rows").replaceChildren(...rows);
@@ -551,12 +592,12 @@ function renderTerritorial(data, item, end, entries) {
   // Frase
   const sentences = [];
   if (mine && mine.value !== null && item.territory !== "España") {
-    if (data.kind === "paro" && mine.difference !== null) {
-      const d = mine.difference;
-      sentences.push(T2(item.territory)+" ("+p2(mine.value)+") "+(d === 0 ? "tiene la misma tasa que España" :
+    if (isRate(data.kind) && mine.difference !== null) {
+      const d = mine.difference, what = data.kind==="composicion" ? "el mismo porcentaje" : "la misma tasa";
+      sentences.push(T2(item.territory)+" ("+p2(mine.value)+") "+(d === 0 ? "tiene "+what+" que España" :
         "está "+f2.format(Math.abs(d))+" puntos porcentuales "+(d > 0 ? "por encima" : "por debajo")+" de España")+" ("+p2(data.national.value)+") en "+period+".");
     }
-    if (data.kind !== "paro" && mine.share !== null)
+    if (!isRate(data.kind) && mine.share !== null)
       sentences.push(T2(item.territory)+" reúne el "+p2(mine.share)+" de "+(data.kind==="poblacion"?"la población":data.kind==="paro-parados"?"las personas paradas":"la población activa")+" de España en "+period+".");
     if (mine.rank !== null) sentences.push("Ocupa la posición "+mine.rank+" de "+data.ranked+" ("+config.rank+").");
   } else if (item.territory === "España") sentences.push("Territorio seleccionado: España. La tabla muestra los territorios en "+period+" ("+config.rank+").");
@@ -567,7 +608,8 @@ function renderTerritorial(data, item, end, entries) {
   const notes = [];
   if (data.missing.length) notes.push("Sin dato o con error: "+data.missing.map(m => T2(m.territory)+" ("+m.reason+")").join("; ")+".");
   if (data.non_definitive) notes.push("Incluye datos que no constan como definitivos en el INE (marcados con ○).");
-  if (data.kind !== "poblacion") notes.push("La EPA es una encuesta: las diferencias pequeñas entre territorios pueden estar dentro del error de muestreo, que esta aplicación no incorpora.");
+  if (data.kind === "composicion") notes.push("Cada valor es un cociente entre dos series del INE del mismo territorio y periodo; describe la composición del total del territorio, no una tasa."+(isEpa(selected.id)?" Procede de estimaciones de una encuesta: el error de muestreo no está incorporado.":""));
+  else if (data.kind !== "poblacion") notes.push("La EPA es una encuesta: las diferencias pequeñas entre territorios pueden estar dentro del error de muestreo, que esta aplicación no incorpora.");
   notes.push("Diferencias descriptivas, sin contraste de significación.");
   if (item.basis) notes.push("Base: "+item.basis);
   notes.push("Todos los territorios se comparan en el mismo periodo ("+period+"); si falta, se indica y no se sustituye por otro.");
@@ -586,13 +628,13 @@ function headlineDelta(items) {
   node.textContent=(isStock(data.kind)?signed(row.change)+" "+stockUnit(data.kind):signed(row.change)+" pp")+rel+" respecto a "+PL(data.reference_period,result.items[0].frequency);
 }
 function citation(items,mode) {
-  const first=items[0], days=[...new Set(items.map(v=>v.extracted_at.slice(0,10)))].sort();
+  const first=items[0], days=[...new Set(items.flatMap(v=>[v.extracted_at,v.derived?.denominator_extracted_at]).filter(Boolean).map(d=>d.slice(0,10)))].sort();
   const manyT=!sameTerritory(items);
   const names=items.length>1?[...new Set(items.map(v=>v.category))].join(", ")+" · ":first.category+" · ";
   const where=manyT?[...new Set(items.map(v=>T(v.territory)))].join(", "):T(first.territory);
   $("cite-text").textContent="Instituto Nacional de Estadística (INE), «"+first.indicator+"», "+names+where+
     ", tabla "+first.table+" ("+first.table_url+"). "+(mode==="directo"?"Consultado":"Copia extraída")+" el "+days.join(" / ")+
-    " (UTC). Elaboración: mediaINE.";
+    " (UTC). Elaboración: mediaINE"+(first.derived?" (porcentaje sobre el total del territorio, calculado a partir de dos series del INE).":".");
 }
 function render(datasets, mode, count, message="") {
   const timeline=timelineFor(datasets,count);
@@ -603,7 +645,8 @@ function render(datasets, mode, count, message="") {
     label:manyT?(categoriesSet.size>1?T(v.territory)+" · "+v.category:T(v.territory)):v.category,
     ...(manyT?{styleIndex:i}:{})}));
   const multi=items.length>1;
-  result = {items,timeline,mode,representation:view,analysis:descriptiveAnalysis.compute(selected.id,items,timeline)};
+  result = {items,timeline,mode,representation:view,derived:items.some(v=>v.derived),
+    analysis:descriptiveAnalysis.compute(items.some(v=>v.derived)?"composicion":selected.id,items,timeline)};
   $("mode").textContent = mode === "directo" ? "INE · Consulta en directo" : "INE · Copia local";
   $("mode").dataset.mode = mode;
   $("scope").textContent = multi ?
@@ -639,7 +682,10 @@ function render(datasets, mode, count, message="") {
   $("source").replaceChildren(title,...(selected.basis?[el("p","Definición y base: "+selected.basis)]:[]),...items.flatMap(data=>{
     const row=el("p",(manyT?T(data.territory)+" · ":"")+data.category + " · ");
     row.append(link("Serie " + data.series,data.series_url),document.createTextNode(" · "),link("Consulta JSON",data.api_url));
-    return [row,el("p","Periodos: "+span(data)+"."),el("p",data.official_series_name + " · Extracción: " + dateFmt.format(new Date(data.extracted_at)) + " (hora peninsular).")];
+    const denom=data.derived ? [el("p","Cociente derivado por mediaINE: "+data.derived.formula+". Total: "+data.derived.denominator_category+" · "+data.derived.denominator_name+" · "),
+      ] : [];
+    if (data.derived) { const q=denom[0]; q.append(link("Serie "+data.derived.denominator,data.derived.denominator_url),document.createTextNode(" · "),link("Consulta JSON",data.derived.denominator_api_url)); }
+    return [row,...denom,el("p","Periodos: "+span(data)+"."),el("p",data.official_series_name + " · Extracción: " + dateFmt.format(new Date(data.extracted_at)) + " (hora peninsular).")];
   }),el("p",mode==="directo"?"Datos recibidos en esta consulta.":"Copia fechada. No se ha consultado al INE en este momento."));
   if (view === "total") $("source").append(el("p",selected.id==="paro"?
     "Total oficial de la EPA: población parada de ambos sexos dividida por su población activa. No se promedian las dos tasas.":isEpa(selected.id)?"Total publicado por el INE para ambos sexos; la aplicación no suma hombres y mujeres.":
@@ -669,12 +715,19 @@ function render(datasets, mode, count, message="") {
   status(message ? message+" "+summary : summary);
 }
 function showSnapshots(picked,count,message) {
-  const copies = picked.map(spec=>{
+  const copy = spec => {
     const cached=snapshots[spec.code];
     return cached?.series===spec.code && Array.isArray(cached.points) ?
       {...cached,requested_periods:count,points:cached.points.slice(-count)} : null;
-  });
+  };
+  const copies = picked.map(copy);
   if (!copies.length || copies.some(c=>!c)) return false;
+  if (view==="share") {
+    const dens=new Map([...new Set(picked.map(p=>p.territory))].map(t=>{const d=totalSpec(t); return [t,d?copy(d):null];}));
+    if ([...dens.values()].some(d=>!d)) return false;
+    render(copies.map(c=>shareDataset(c,dens.get(c.territory))),"copia_local",count,message);
+    return true;
+  }
   render(copies,"copia_local",count,message);
   return true;
 }
@@ -700,13 +753,17 @@ async function loadSeries() {
   const ctl = new AbortController();
   active = ctl;
   progress(true);
-  $("phase").textContent = "Consultando " + (picked.length>1 ? picked.length+" series" : selected.indicator) + " · " + (sameTerritory(picked) ? T(picked[0].territory) : new Set(picked.map(p=>p.territory)).size + " territorios") + "…";
+  $("phase").textContent = "Consultando " + (view==="share" ? "series y totales del territorio" : picked.length>1 ? picked.length+" series" : selected.indicator) + " · " + (sameTerritory(picked) ? T(picked[0].territory) : new Set(picked.map(p=>p.territory)).size + " territorios") + "…";
   try {
-    const items = await Promise.all(picked.map(async spec=>{
+    const denominators = view==="share" ? [...new Set(picked.map(p=>p.territory))].map(totalSpec) : [];
+    if (denominators.some(d=>!d)) throw new Error("No existe la serie del total para algún territorio.");
+    const fetched = await Promise.all([...picked,...denominators].map(async spec=>{
       return validSeries(await request("./api/series?"+new URLSearchParams({code:spec.code,n:count}),ctl.signal),spec,count);
     }));
     if (active !== ctl) return;
     $("phase").textContent = "Preparando el gráfico y la tabla…";
+    const items = view==="share" ? fetched.slice(0,picked.length).map(num=>
+      shareDataset(num,fetched.slice(picked.length).find(d=>d.territory===num.territory))) : fetched;
     render(items,"directo",count);
   } catch (error) {
     if (active !== ctl) return;
